@@ -56,8 +56,8 @@ export function DashboardPage() {
           <p className="mt-2 text-xs text-[#AFCEB6]">{t('farmerHomeSub')}</p>
         </div>
 
-        {/* 2x2 Mobile Stat Tiles */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* 2x2 Mobile Stat Tiles, 4-col on PC */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <Link to="/farmers" className="rounded-xl border border-[#E7E5E0] bg-white p-3.5 shadow-xs">
             <div className="flex items-center justify-between text-xs text-[#64748B]">
               <span>{t('cultivatedLand')}</span>
@@ -124,8 +124,9 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        {/* My Crops List */}
-        <Card>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {/* My Crops List */}
+          <Card>
           <CardHeader
             title={t('farmerHomeTitle')}
             action={
@@ -198,6 +199,7 @@ export function DashboardPage() {
             )}
           </CardBody>
         </Card>
+        </div>
       </div>
     );
   }
