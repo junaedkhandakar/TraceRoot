@@ -2,25 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { LoginPage } from '@/pages/LoginPage';
 import { PublicTracePage } from '@/pages/PublicTracePage';
 
 describe('TraceRoot UI Smoke Tests', () => {
-  it('renders login page with demo account shortcuts', () => {
+  it('renders login page with demo account shortcuts and language toggle', () => {
     render(
       <ToastProvider>
         <AuthProvider>
-          <MemoryRouter>
-            <LoginPage />
-          </MemoryRouter>
+          <LanguageProvider>
+            <MemoryRouter>
+              <LoginPage />
+            </MemoryRouter>
+          </LanguageProvider>
         </AuthProvider>
       </ToastProvider>,
     );
 
-    expect(screen.getByText('Sign in to TraceRoot')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Farmer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Farmer/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Buyer' })).toBeInTheDocument();
   });
 

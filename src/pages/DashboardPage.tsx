@@ -9,8 +9,11 @@ import {
   ExternalLink,
   Plus,
   TrendingUp,
+  Sprout,
+  Landmark,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge, DemoBadge } from '@/components/ui/Badge';
 import { LoadingSpinner } from '@/components/ui/EmptyState';
@@ -18,11 +21,188 @@ import { formatCurrency, formatDate, formatNumber, toTitleLabel } from '@/utils/
 
 export function DashboardPage() {
   const { user, db } = useAuth();
+  const { lang, t } = useLanguage();
 
   if (!db || !user) {
     return <LoadingSpinner label="Loading dashboard..." />;
   }
 
+  // Dedicated Mobile-First Farmer Home
+  if (user.role === 'farmer') {
+    const myFarmers = db.farmers.filter((f) => f.userId === user.id);
+    const myFarmerIds = myFarmers.map((f) => f.id);
+    const myFarms = db.farms.filter((f) => myFarmerIds.includes(f.farmerId));
+    const myCrops = db.crops.filter((c) => myFarmerIds.includes(c.farmerId));
+    const myInquiries = db.inquiries.filter((i) => myFarmerIds.includes(i.farmerId));
+    const myBatches = db.batches.filter((b) => myFarmerIds.includes(b.farmerId));
+    const totalMyAcres = myFarms.reduce((s, f) => s + f.sizeAcres, 0);
+    const primaryFarmer = myFarmers[0];
+
+    return (
+      <div className="space-y-5">
+        {/* Farmer Greeting Banner */}
+        <div className="rounded-2xl bg-[#0D2818] p-4 text-white shadow-sm">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs text-[#AFCEB6]">
+                {t('welcome')} · {primaryFarmer?.district ?? 'Bangladesh'}
+              </p>
+              <h1 className="mt-0.5 text-xl font-bold">{user.name}</h1>
+            </div>
+            <Badge variant="success">
+              {primaryFarmer?.status === 'verified' ? t('verified') : t('pending')}
+            </Badge>
+          </div>
+          <p className="mt-2 text-xs text-[#AFCEB6]">{t('farmerHomeSub')}</p>
+        </div>
+
+        {/* 2x2 Mobile Stat Tiles */}
+        <div className="grid grid-cols-2 gap-3">
+          <Link to="/farmers" className="rounded-xl border border-[#E7E5E0] bg-white p-3.5 shadow-xs">
+            <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <span>{t('cultivatedLand')}</span>
+              <MapPin className="h-4 w-4 text-[#10B981]" />
+            </div>
+            <p className="font-tabular mt-1.5 text-2xl font-bold text-[#0B1C30]">
+              {formatNumber(totalMyAcres)}{' '}
+              <span className="text-xs font-medium text-[#64748B]">{t('acres')}</span>
+            </p>
+          </Link>
+
+          <Link to="/crops" className="rounded-xl border border-[#E7E5E0] bg-white p-3.5 shadow-xs">
+            <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <span>{t('navCropsMobile')}</span>
+              <Sprout className="h-4 w-4 text-[#10B981]" />
+            </div>
+            <p className="font-tabular mt-1.5 text-2xl font-bold text-[#0B1C30]">
+              {myCrops.length}
+            </p>
+          </Link>
+
+          <Link
+            to="/marketplace"
+            className="rounded-xl border border-[#E7E5E0] bg-white p-3.5 shadow-xs"
+          >
+            <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <span>{t('recentInquiries')}</span>
+              <Store className="h-4 w-4 text-[#D97706]" />
+            </div>
+            <p className="font-tabular mt-1.5 text-2xl font-bold text-[#0B1C30]">
+              {myInquiries.length}
+            </p>
+          </Link>
+
+          <Link
+            to="/traceability"
+            className="rounded-xl border border-[#E7E5E0] bg-white p-3.5 shadow-xs"
+          >
+            <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <span>{t('traceableBatches')}</span>
+              <QrCode className="h-4 w-4 text-[#0D2818]" />
+            </div>
+            <p className="font-tabular mt-1.5 text-2xl font-bold text-[#0B1C30]">
+              {myBatches.length}
+            </p>
+          </Link>
+        </div>
+
+        {/* Big Touch-Friendly Quick Actions */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            to="/crops"
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#0D2818] px-3 py-3 text-xs font-semibold text-white shadow-xs"
+          >
+            <Plus className="h-4 w-4" />
+            {t('addCrop')}
+          </Link>
+          <Link
+            to="/financing"
+            className="flex items-center justify-center gap-2 rounded-xl border border-[#E7E5E0] bg-white px-3 py-3 text-xs font-semibold text-[#0D2818] shadow-xs"
+          >
+            <Landmark className="h-4 w-4 text-[#10B981]" />
+            {t('newFinancingBtn')}
+          </Link>
+        </div>
+
+        {/* My Crops List */}
+        <Card>
+          <CardHeader
+            title={t('farmerHomeTitle')}
+            action={
+              <Link to="/crops" className="text-xs font-semibold text-[#047857]">
+                {t('viewAll')} →
+              </Link>
+            }
+          />
+          <CardBody className="space-y-2.5">
+            {myCrops.length === 0 ? (
+              <p className="text-xs text-[#64748B]">
+                {lang === 'bn' ? 'এখনো কোনো ফসল যোগ করা হয়নি।' : 'No crops registered yet.'}
+              </p>
+            ) : (
+              myCrops.map((crop) => (
+                <div
+                  key={crop.id}
+                  className="flex items-center justify-between rounded-xl border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#0B1C30]">
+                      {crop.cropName} ({crop.variety})
+                    </p>
+                    <p className="font-tabular text-xs text-[#64748B]">
+                      {formatNumber(crop.areaAcres)} {t('acres')} ·{' '}
+                      {formatNumber(crop.actualYieldKg ?? crop.estimatedYieldKg)} kg
+                    </p>
+                  </div>
+                  <Badge variant={crop.status === 'harvested' ? 'success' : 'info'}>
+                    {toTitleLabel(crop.status)}
+                  </Badge>
+                </div>
+              ))
+            )}
+          </CardBody>
+        </Card>
+
+        {/* Active Buyer Inquiries */}
+        <Card>
+          <CardHeader
+            title={t('recentInquiries')}
+            action={
+              <Link to="/marketplace" className="text-xs font-semibold text-[#047857]">
+                {t('viewAll')} →
+              </Link>
+            }
+          />
+          <CardBody className="space-y-2.5">
+            {myInquiries.length === 0 ? (
+              <p className="text-xs text-[#64748B]">
+                {lang === 'bn' ? 'এখনো কোনো ক্রেতার অর্ডার নেই।' : 'No buyer inquiries yet.'}
+              </p>
+            ) : (
+              myInquiries.map((inq) => (
+                <div
+                  key={inq.id}
+                  className="rounded-xl border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-[#0B1C30]">{inq.buyerCompany}</span>
+                    <Badge variant={inq.status === 'accepted' ? 'success' : 'warning'}>
+                      {toTitleLabel(inq.status)}
+                    </Badge>
+                  </div>
+                  <p className="font-tabular mt-1 text-xs text-[#64748B]">
+                    {inq.cropName} · {formatNumber(inq.requestedQuantityKg)} kg
+                  </p>
+                </div>
+              ))
+            )}
+          </CardBody>
+        </Card>
+      </div>
+    );
+  }
+
+  // Admin & Corporate Buyer Desktop Operations Dashboard
   const totalFarmers = db.farmers.length;
   const verifiedFarmers = db.farmers.filter((f) => f.status === 'verified').length;
   const totalAcres = db.farms.reduce((sum, f) => sum + f.sizeAcres, 0);
@@ -52,7 +232,6 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
@@ -63,33 +242,34 @@ export function DashboardPage() {
             <DemoBadge />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30] sm:text-3xl">
-            Agricultural Operations Overview
+            {t('opsOverview')}
           </h1>
           <p className="text-sm text-[#64748B]">
-            Welcome back, {user.name}. Live summary of farm records, marketable supply, and QR
+            {t('welcome')}, {user.name}. Live summary of farm records, marketable supply, and QR
             batches.
           </p>
         </div>
 
-        {user.role !== 'buyer' && (
+        {user.role === 'admin' && (
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/farmers"
               className="inline-flex items-center gap-2 rounded-lg bg-[#0D2818] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1B3E29]"
             >
-              <Plus className="h-4 w-4" /> Register Farmer
+              <Plus className="h-4 w-4" /> {t('registerFarmer')}
             </Link>
           </div>
         )}
       </div>
 
-      {/* 4 Refined KPI Stat Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link to={user.role === 'buyer' ? '/marketplace' : '/farmers'} className="group">
           <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
             <CardBody className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Registered Farmers</span>
+                <span className="text-xs font-semibold text-[#64748B]">
+                  {t('registeredFarmers')}
+                </span>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981]/10 text-[#047857]">
                   <Users className="h-4 w-4" />
                 </div>
@@ -98,10 +278,15 @@ export function DashboardPage() {
                 <span className="font-tabular text-3xl font-bold text-[#0B1C30]">
                   {totalFarmers}
                 </span>
-                <Badge variant="success">{verifiedFarmers} Verified</Badge>
+                <Badge variant="success">
+                  {verifiedFarmers} {t('verified')}
+                </Badge>
               </div>
               <div className="flex items-center justify-between text-xs text-[#64748B]">
-                <span>Across {Object.keys(db.farmers.reduce((a, f) => ({ ...a, [f.district]: 1 }), {})).length} districts</span>
+                <span>
+                  {Object.keys(db.farmers.reduce((a, f) => ({ ...a, [f.district]: 1 }), {})).length}{' '}
+                  districts
+                </span>
                 <TrendingUp className="h-3.5 w-3.5 text-[#10B981]" />
               </div>
             </CardBody>
@@ -112,7 +297,7 @@ export function DashboardPage() {
           <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
             <CardBody className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Cultivated Land</span>
+                <span className="text-xs font-semibold text-[#64748B]">{t('cultivatedLand')}</span>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 text-sky-700">
                   <MapPin className="h-4 w-4" />
                 </div>
@@ -121,9 +306,9 @@ export function DashboardPage() {
                 <span className="font-tabular text-3xl font-bold text-[#0B1C30]">
                   {formatNumber(totalAcres)}
                 </span>
-                <span className="text-sm font-semibold text-[#64748B]">acres</span>
+                <span className="text-sm font-semibold text-[#64748B]">{t('acres')}</span>
               </div>
-              <p className="text-xs text-[#64748B]">Across {db.farms.length} surveyed farm parcels</p>
+              <p className="text-xs text-[#64748B]">Across {db.farms.length} surveyed parcels</p>
             </CardBody>
           </Card>
         </Link>
@@ -132,7 +317,9 @@ export function DashboardPage() {
           <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
             <CardBody className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Marketable Supply</span>
+                <span className="text-xs font-semibold text-[#64748B]">
+                  {t('marketableSupply')}
+                </span>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D97706]/10 text-[#B45309]">
                   <Store className="h-4 w-4" />
                 </div>
@@ -143,7 +330,7 @@ export function DashboardPage() {
                 </span>
                 <span className="text-sm font-semibold text-[#64748B]">kg</span>
               </div>
-              <p className="text-xs text-[#64748B]">{openInquiries} active buyer inquiries</p>
+              <p className="text-xs text-[#64748B]">{openInquiries} active inquiries</p>
             </CardBody>
           </Card>
         </Link>
@@ -152,7 +339,9 @@ export function DashboardPage() {
           <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
             <CardBody className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Traceable Batches</span>
+                <span className="text-xs font-semibold text-[#64748B]">
+                  {t('traceableBatches')}
+                </span>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0D2818]/10 text-[#0D2818]">
                   <QrCode className="h-4 w-4" />
                 </div>
@@ -164,19 +353,17 @@ export function DashboardPage() {
                 <Badge variant="neutral">QR Ready</Badge>
               </div>
               <p className="text-xs text-[#64748B]">
-                {db.financingApplications.length} financing applications tracked
+                {db.financingApplications.length} financing applications
               </p>
             </CardBody>
           </Card>
         </Link>
       </div>
 
-      {/* Middle 2-Column Breakdown */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Crop Production Breakdown */}
         <Card className="lg:col-span-7">
           <CardHeader
-            title="Crop Production Breakdown"
+            title={t('cropBreakdown')}
             subtitle="Recorded acreage, yield volume, and indicative crop value"
             action={
               user.role !== 'buyer' ? (
@@ -184,7 +371,7 @@ export function DashboardPage() {
                   to="/crops"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] hover:underline"
                 >
-                  Manage Crops <ArrowRight className="h-3.5 w-3.5" />
+                  {t('navCrops')} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               ) : undefined
             }
@@ -221,17 +408,16 @@ export function DashboardPage() {
           </CardBody>
         </Card>
 
-        {/* Right: Recent Procurement Inquiries */}
         <Card className="lg:col-span-5">
           <CardHeader
-            title="Recent Procurement Inquiries"
+            title={t('recentInquiries')}
             subtitle="Buyer-to-producer supply requests"
             action={
               <Link
                 to="/marketplace"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] hover:underline"
               >
-                View All <ArrowRight className="h-3.5 w-3.5" />
+                {t('viewAll')} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             }
           />
@@ -246,7 +432,9 @@ export function DashboardPage() {
                     <p className="text-sm font-semibold text-[#0B1C30]">{inq.buyerCompany}</p>
                     <p className="text-xs text-[#64748B]">
                       {inq.cropName} ·{' '}
-                      <span className="font-tabular">{formatNumber(inq.requestedQuantityKg)} kg</span>
+                      <span className="font-tabular">
+                        {formatNumber(inq.requestedQuantityKg)} kg
+                      </span>
                     </p>
                   </div>
                   <Badge
@@ -272,17 +460,16 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Bottom Full-Width Table: Traceable Batches */}
       <Card>
         <CardHeader
-          title="Traceable Produce Batches"
+          title={t('traceableBatchesTitle')}
           subtitle="Scannable QR batch provenance & recorded quality grades"
           action={
             <Link
               to="/traceability"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#059669]"
             >
-              <QrCode className="h-3.5 w-3.5" /> Manage Batches
+              <QrCode className="h-3.5 w-3.5" /> {t('navTraceability')}
             </Link>
           }
         />
@@ -336,7 +523,7 @@ export function DashboardPage() {
                         to={`/trace/${batch.batchCode}`}
                         className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E0] bg-white px-2.5 py-1 text-xs font-semibold text-[#0D2818] hover:bg-[#FAF8F5]"
                       >
-                        Inspect <ExternalLink className="h-3 w-3" />
+                        {t('inspect')} <ExternalLink className="h-3 w-3" />
                       </Link>
                     </td>
                   </tr>

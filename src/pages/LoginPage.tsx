@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Leaf, CheckCircle2, Sprout, QrCode, Store } from 'lucide-react';
+import { Leaf, CheckCircle2, Sprout, QrCode, Store, Languages } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -11,6 +12,7 @@ import { DEMO_PASSWORD } from '@/data/demoSeed';
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { lang, setLang, toggleLang, t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -24,8 +26,11 @@ export function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login(email, password);
-      showToast('Welcome back to TraceRoot.');
+      const loggedIn = await login(email, password);
+      if (loggedIn.role === 'farmer') {
+        setLang('bn');
+      }
+      showToast(loggedIn.role === 'farmer' ? 'ট্রেসরুটে স্বাগতম!' : 'Welcome back to TraceRoot.');
       navigate('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
@@ -34,9 +39,10 @@ export function LoginPage() {
     }
   };
 
-  const fillDemo = (demoEmail: string) => {
+  const fillDemo = (demoEmail: string, targetRole: 'admin' | 'farmer' | 'buyer') => {
     setEmail(demoEmail);
     setPassword(DEMO_PASSWORD);
+    setLang(targetRole === 'farmer' ? 'bn' : 'en');
     setError('');
   };
 
@@ -60,14 +66,17 @@ export function LoginPage() {
           <div className="space-y-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-xs font-semibold text-[#6FFBBE]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              Preliminary Concept Validation
+              {lang === 'bn' ? 'বাংলা ও ইংরেজি সাপোর্ট' : 'Preliminary Concept Validation'}
             </span>
             <h2 className="text-3xl font-bold leading-tight tracking-tight">
-              Transparent agricultural supply chains, from soil to buyer.
+              {lang === 'bn'
+                ? 'মাটি থেকে ক্রেতা পর্যন্ত স্বচ্ছ কৃষি সাপ্লাই চেইন।'
+                : 'Transparent agricultural supply chains, from soil to buyer.'}
             </h2>
             <p className="text-sm leading-relaxed text-[#AFCEB6]">
-              Digitize farm & crop records, connect corporate buyers with verified growers, and
-              mint scannable QR provenance for every harvest batch.
+              {lang === 'bn'
+                ? 'কৃষকদের জন্য বাংলা মোবাইল অ্যাপ এবং ক্রেতা ও অ্যাডমিনদের জন্য পূর্ণাঙ্গ ড্যাশবোর্ড।'
+                : 'Bangla mobile-first experience for Bangladeshi farmers, plus a full procurement & operations dashboard for buyers and admins.'}
             </p>
           </div>
 
@@ -77,9 +86,13 @@ export function LoginPage() {
                 <Sprout className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold">Farm & Crop Digitization</p>
+                <p className="text-sm font-semibold">
+                  {lang === 'bn' ? 'কৃষক মোবাইল অ্যাপ (বাংলা)' : 'Farmer Mobile App (বাংলা)'}
+                </p>
                 <p className="text-xs text-[#AFCEB6]">
-                  Structured grower profiles, land parcels, and cultivation logs.
+                  {lang === 'bn'
+                    ? 'সহজ বাংলায় খামার, ফসল, ফলন ও কৃষি ঋণের হিসাব।'
+                    : 'Mobile-first Bangla interface for farms, crops, and financing.'}
                 </p>
               </div>
             </div>
@@ -88,9 +101,13 @@ export function LoginPage() {
                 <Store className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold">Direct Corporate Procurement</p>
+                <p className="text-sm font-semibold">
+                  {lang === 'bn' ? 'কর্পোরেট ক্রেতা বাজার' : 'Corporate Buyer Dashboard'}
+                </p>
                 <p className="text-xs text-[#AFCEB6]">
-                  Discover available produce by district, crop, and harvest window.
+                  {lang === 'bn'
+                    ? 'জেলা ও ফসল অনুযায়ী সরাসরি ক্রয় অনুরোধ।'
+                    : 'Discover available produce by district, crop, and harvest window.'}
                 </p>
               </div>
             </div>
@@ -99,9 +116,13 @@ export function LoginPage() {
                 <QrCode className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold">QR Batch Provenance</p>
+                <p className="text-sm font-semibold">
+                  {lang === 'bn' ? 'QR কোড ফসল ট্র্যাকিং' : 'QR Batch Provenance'}
+                </p>
                 <p className="text-xs text-[#AFCEB6]">
-                  Publicly verifiable batch origin, quality grade, and activity trail.
+                  {lang === 'bn'
+                    ? 'প্রতিটি ব্যাচের উৎপত্তি ও মান যাচাইয়ের পাবলিক QR।'
+                    : 'Publicly verifiable batch origin, quality grade, and activity trail.'}
                 </p>
               </div>
             </div>
@@ -119,19 +140,28 @@ export function LoginPage() {
       {/* Right Auth Panel */}
       <div className="flex flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-8 lg:col-span-7">
         <div className="mx-auto w-full max-w-md space-y-6">
-          <div className="lg:hidden text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#0D2818] text-white">
-              <Leaf className="h-5 w-5" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 lg:hidden">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D2818] text-white">
+                <Leaf className="h-4 w-4" />
+              </div>
+              <span className="font-bold text-[#0B1C30]">TraceRoot</span>
             </div>
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E7E5E0] bg-white px-3 py-1 text-xs font-semibold text-[#0D2818] hover:bg-stone-50"
+            >
+              <Languages className="h-3.5 w-3.5 text-[#10B981]" />
+              {lang === 'bn' ? 'English' : 'বাংলা'}
+            </button>
           </div>
 
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-              Sign in to TraceRoot
+              {t('signInTitle')}
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">
-              Access your farm operations, buyer marketplace, or admin console.
-            </p>
+            <p className="mt-1 text-sm text-[#64748B]">{t('signInSubtitle')}</p>
           </div>
 
           <Card>
@@ -140,7 +170,7 @@ export function LoginPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Input
-                  label="Email Address"
+                  label={t('emailLabel')}
                   type="email"
                   required
                   placeholder="you@example.com"
@@ -148,28 +178,28 @@ export function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                 />
                 <Input
-                  label="Password"
+                  label={t('passwordLabel')}
                   type="password"
                   required
-                  placeholder="Enter your password"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <Button type="submit" className="w-full" size="lg" loading={submitting}>
-                  Sign In
+                  {t('signInBtn')}
                 </Button>
               </form>
 
               <div className="border-t border-[#E7E5E0] pt-4">
                 <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  Quick Demo Access (Password: <span className="font-tabular">{DEMO_PASSWORD}</span>)
+                  {t('quickDemo')} (<span className="font-tabular">{DEMO_PASSWORD}</span>)
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => fillDemo('admin@traceroot.demo')}
+                    onClick={() => fillDemo('admin@traceroot.demo', 'admin')}
                   >
                     Admin
                   </Button>
@@ -177,15 +207,15 @@ export function LoginPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => fillDemo('farmer@traceroot.demo')}
+                    onClick={() => fillDemo('farmer@traceroot.demo', 'farmer')}
                   >
-                    Farmer
+                    কৃষক (Farmer)
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => fillDemo('buyer@traceroot.demo')}
+                    onClick={() => fillDemo('buyer@traceroot.demo', 'buyer')}
                   >
                     Buyer
                   </Button>
@@ -195,9 +225,9 @@ export function LoginPage() {
           </Card>
 
           <p className="text-center text-sm text-[#64748B]">
-            New to TraceRoot?{' '}
+            {t('newToTraceRoot')}{' '}
             <Link to="/register" className="font-semibold text-[#0D2818] hover:underline">
-              Create an account
+              {t('createAccountLink')}
             </Link>
           </p>
         </div>

@@ -13,34 +13,44 @@ import {
   RotateCcw,
   Leaf,
   ChevronRight,
+  Languages,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { Badge } from '@/components/ui/Badge';
+import { FarmerMobileShell } from '@/components/layout/FarmerMobileShell';
 import { UserRole } from '@/types/domain';
+import { TranslationKey } from '@/i18n/translations';
 
 interface NavItem {
   to: string;
-  label: string;
+  labelKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
   roles: UserRole[];
 }
 
 const navItems: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'farmer', 'buyer'] },
-  { to: '/farmers', label: 'Farmers & Farms', icon: Users, roles: ['admin', 'farmer'] },
-  { to: '/crops', label: 'Crops & Activities', icon: Sprout, roles: ['admin', 'farmer'] },
-  { to: '/marketplace', label: 'Buyer Marketplace', icon: Store, roles: ['admin', 'farmer', 'buyer'] },
-  { to: '/traceability', label: 'QR Traceability', icon: QrCode, roles: ['admin', 'farmer', 'buyer'] },
-  { to: '/financing', label: 'Financing', icon: Landmark, roles: ['admin', 'farmer'] },
+  { to: '/dashboard', labelKey: 'navDashboard', icon: LayoutDashboard, roles: ['admin', 'farmer', 'buyer'] },
+  { to: '/farmers', labelKey: 'navFarmers', icon: Users, roles: ['admin', 'farmer'] },
+  { to: '/crops', labelKey: 'navCrops', icon: Sprout, roles: ['admin', 'farmer'] },
+  { to: '/marketplace', labelKey: 'navMarketplace', icon: Store, roles: ['admin', 'farmer', 'buyer'] },
+  { to: '/traceability', labelKey: 'navTraceability', icon: QrCode, roles: ['admin', 'farmer', 'buyer'] },
+  { to: '/financing', labelKey: 'navFinancing', icon: Landmark, roles: ['admin', 'farmer'] },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, db, logout, resetDemo } = useAuth();
+  const { lang, toggleLang, t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Farmers get the dedicated Mobile-First Farmer App Shell
+  if (user?.role === 'farmer') {
+    return <FarmerMobileShell>{children}</FarmerMobileShell>;
+  }
 
   const visibleNav = navItems.filter((item) => (user ? item.roles.includes(user.role) : false));
   const activeItem = visibleNav.find((item) => location.pathname.startsWith(item.to));
@@ -51,18 +61,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = () => {
     logout();
-    showToast('Signed out of TraceRoot.');
+    showToast(lang === 'bn' ? 'লগ আউট সম্পন্ন হয়েছে।' : 'Signed out of TraceRoot.');
     navigate('/login');
   };
 
   const handleResetDemo = async () => {
     await resetDemo();
-    showToast('Demo dataset restored to initial state.');
+    showToast(lang === 'bn' ? 'ডেমো তথ্য রিসেট হয়েছে।' : 'Demo dataset restored to initial state.');
   };
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] lg:flex">
-      {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-30 bg-[#0D2818]/50 backdrop-blur-[1px] lg:hidden"
@@ -70,7 +79,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Botanical Forest Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-[#1B432B]/70 bg-[#0D2818] text-stone-100 transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
@@ -84,10 +92,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div>
                 <span className="block text-base font-bold tracking-tight text-white">
-                  TraceRoot
+                  {t('appName')}
                 </span>
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#74917B]">
-                  Preliminary MVP
+                  {t('mvpTag')}
                 </span>
               </div>
             </Link>
@@ -103,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="px-5 pt-5 pb-2">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-[#74917B]">
-              Operations
+              {t('operations')}
             </span>
           </div>
 
@@ -124,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <span>{t(item.labelKey)}</span>
                 </NavLink>
               );
             })}
@@ -147,13 +155,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-[#6E3900]/40 bg-[#391B00] px-2.5 py-1.5 text-[11px] font-semibold text-[#FFDCC3] transition-colors hover:bg-[#6E3900]"
               >
                 <RotateCcw className="h-3 w-3" />
-                Reset Demo
+                {t('resetDemo')}
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                title="Sign Out"
-                aria-label="Sign Out"
+                title={t('signOut')}
+                aria-label={t('signOut')}
                 className="rounded-md p-1.5 text-[#AFCEB6] transition-colors hover:bg-[#1B432B] hover:text-white"
               >
                 <LogOut className="h-4 w-4" />
@@ -163,7 +171,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Main Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#E7E5E0] bg-[#FAF8F5]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -176,32 +183,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="hidden items-center gap-1.5 text-xs font-medium text-[#64748B] sm:flex">
-              <span>Operations</span>
+              <span>{t('operations')}</span>
               <ChevronRight className="h-3.5 w-3.5" />
               <span className="font-semibold text-[#0B1C30]">
-                {activeItem?.label ?? 'Workspace'}
+                {activeItem ? t(activeItem.labelKey) : 'Workspace'}
               </span>
             </div>
           </div>
 
           {user && (
             <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={toggleLang}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E5E0] bg-white px-3 py-1 text-xs font-semibold text-[#0D2818] hover:bg-stone-50"
+              >
+                <Languages className="h-3.5 w-3.5 text-[#10B981]" />
+                {lang === 'bn' ? 'English' : 'বাংলা'}
+              </button>
               <div className="hidden items-center gap-1.5 rounded-full border border-[#D97706]/30 bg-[#FFDCC3]/40 px-2.5 py-0.5 sm:inline-flex">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#D97706]" />
-                <span className="text-[11px] font-semibold text-[#B45309]">Demo Mode</span>
+                <span className="text-[11px] font-semibold text-[#B45309]">{t('demoMode')}</span>
               </div>
               <div className="hidden h-5 w-px bg-[#E7E5E0] sm:block" />
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0D2818] text-xs font-bold text-white">
                   {user.name.slice(0, 2).toUpperCase()}
                 </div>
-                <div className="text-left">
+                <div className="hidden text-left sm:block">
                   <p className="text-xs font-semibold leading-tight text-[#0B1C30]">{user.name}</p>
                   <p className="text-[11px] text-[#64748B]">{user.organization || user.email}</p>
                 </div>
-                <Badge variant="success" className="capitalize">
-                  {user.role}
-                </Badge>
+                <Badge variant="success">{t(`role_${user.role}` as TranslationKey)}</Badge>
               </div>
             </div>
           )}
