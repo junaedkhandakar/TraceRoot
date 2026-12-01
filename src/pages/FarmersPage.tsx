@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, MapPin, CheckCircle2, Phone } from 'lucide-react';
+import { Plus, Search, MapPin, CheckCircle2, Phone, Tractor } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createFarm, createFarmer, updateFarmer } from '@/services/dataService';
@@ -24,14 +24,12 @@ export function FarmersPage() {
   const [farmerModalOpen, setFarmerModalOpen] = useState(false);
   const [farmModalFarmerId, setFarmModalFarmerId] = useState<string | null>(null);
 
-  // New Farmer Form
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [district, setDistrict] = useState('');
   const [village, setVillage] = useState('');
   const [primaryCropsText, setPrimaryCropsText] = useState('');
 
-  // New Farm Form
   const [farmName, setFarmName] = useState('');
   const [farmLocation, setFarmLocation] = useState('');
   const [farmDistrict, setFarmDistrict] = useState('');
@@ -69,6 +67,8 @@ export function FarmersPage() {
   if (!db || !user) {
     return <LoadingSpinner label="Loading farmer records..." />;
   }
+
+  const totalShownAcres = filteredFarmers.reduce((s, f) => s + f.totalAcres, 0);
 
   const handleCreateFarmer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,29 +136,35 @@ export function FarmersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Farmers & Farms</h1>
-          <p className="text-sm text-stone-600">
-            Manage farmer profiles, land parcels, and cultivation readiness.
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+            Farmers & Farms Registry
+          </h1>
+          <p className="text-sm text-[#64748B]">
+            Verified grower profiles, surveyed land parcels, and regional cultivation capacity.
           </p>
         </div>
-        {user.role === 'admin' && (
-          <Button onClick={() => setFarmerModalOpen(true)}>
-            <Plus className="h-4 w-4" /> Register Farmer
-          </Button>
-        )}
+        <div className="flex items-center gap-3">
+          <span className="font-tabular hidden rounded-lg border border-[#E7E5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#424843] sm:inline-block">
+            {filteredFarmers.length} Farmers · {formatNumber(totalShownAcres)} Acres
+          </span>
+          {user.role === 'admin' && (
+            <Button onClick={() => setFarmerModalOpen(true)}>
+              <Plus className="h-4 w-4" /> Register Farmer
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardBody className="grid gap-3 sm:grid-cols-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-stone-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
               placeholder="Search name, village, or crop..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+              className="w-full rounded-lg border border-[#E7E5E0] bg-white py-2 pr-3 pl-9 text-sm text-[#0B1C30] placeholder:text-[#64748B]/60 focus:border-[#0D2818] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20"
             />
           </div>
           <Select
@@ -184,7 +190,6 @@ export function FarmersPage() {
         </CardBody>
       </Card>
 
-      {/* Farmer List */}
       {filteredFarmers.length === 0 ? (
         <EmptyState
           title="No farmers match your filters"
@@ -219,15 +224,27 @@ export function FarmersPage() {
                   }
                 />
                 <CardBody className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-stone-600">
-                    <span className="inline-flex items-center gap-1">
-                      <Phone className="h-3.5 w-3.5" /> {farmer.phone || 'No phone'}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" /> {formatNumber(farmer.totalAcres)} total
-                      acres
-                    </span>
-                    <span>{farmerCrops.length} active/recorded crops</span>
+                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3 text-xs">
+                    <div>
+                      <span className="text-[#64748B]">Contact</span>
+                      <p className="font-tabular mt-0.5 flex items-center gap-1 font-semibold text-[#0B1C30]">
+                        <Phone className="h-3 w-3 text-[#10B981]" />
+                        {farmer.phone || '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#64748B]">Total Land</span>
+                      <p className="font-tabular mt-0.5 flex items-center gap-1 font-semibold text-[#0B1C30]">
+                        <MapPin className="h-3 w-3 text-[#10B981]" />
+                        {formatNumber(farmer.totalAcres)} ac
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#64748B]">Crops</span>
+                      <p className="font-tabular mt-0.5 font-semibold text-[#0B1C30]">
+                        {farmerCrops.length} recorded
+                      </p>
+                    </div>
                   </div>
 
                   {farmer.primaryCrops.length > 0 && (
@@ -240,11 +257,10 @@ export function FarmersPage() {
                     </div>
                   )}
 
-                  {/* Connected Farms */}
-                  <div className="space-y-2 border-t border-stone-100 pt-3">
+                  <div className="space-y-2 border-t border-[#E7E5E0]/80 pt-3">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                        Registered Farms ({farmerFarms.length})
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        Registered Farm Parcels ({farmerFarms.length})
                       </p>
                       <Button
                         size="sm"
@@ -259,22 +275,25 @@ export function FarmersPage() {
                     </div>
 
                     {farmerFarms.length === 0 ? (
-                      <p className="text-xs text-stone-500">No farms registered yet.</p>
+                      <p className="text-xs text-[#64748B]">No farms registered yet.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {farmerFarms.map((farm) => (
                           <div
                             key={farm.id}
-                            className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-xs"
+                            className="flex items-center justify-between rounded-lg border border-[#E7E5E0]/60 bg-[#FAF8F5] px-3 py-2 text-xs"
                           >
-                            <div>
-                              <span className="font-semibold text-stone-800">{farm.name}</span>
-                              <span className="text-stone-500">
-                                {' '}
-                                · {farm.soilType} · {farm.irrigationType}
-                              </span>
+                            <div className="flex items-center gap-2">
+                              <Tractor className="h-3.5 w-3.5 text-[#047857]" />
+                              <div>
+                                <span className="font-semibold text-[#0B1C30]">{farm.name}</span>
+                                <span className="text-[#64748B]">
+                                  {' '}
+                                  · {farm.soilType} · {farm.irrigationType}
+                                </span>
+                              </div>
                             </div>
-                            <span className="font-medium text-stone-700">
+                            <span className="font-tabular font-semibold text-[#0B1C30]">
                               {formatNumber(farm.sizeAcres)} ac ({farm.ownershipType})
                             </span>
                           </div>
@@ -284,11 +303,11 @@ export function FarmersPage() {
                   </div>
 
                   {user.role === 'admin' && (
-                    <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+                    <div className="flex flex-wrap gap-2 border-t border-[#E7E5E0]/80 pt-3">
                       {farmer.status !== 'verified' && (
                         <Button
                           size="sm"
-                          variant="primary"
+                          variant="secondary"
                           onClick={() => handleStatusChange(farmer.id, 'verified')}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" /> Verify Farmer
@@ -312,7 +331,6 @@ export function FarmersPage() {
         </div>
       )}
 
-      {/* Register Farmer Modal */}
       <Modal
         open={farmerModalOpen}
         onClose={() => setFarmerModalOpen(false)}
@@ -364,7 +382,6 @@ export function FarmersPage() {
         </form>
       </Modal>
 
-      {/* Add Farm Modal */}
       <Modal
         open={Boolean(farmModalFarmerId)}
         onClose={() => setFarmModalFarmerId(null)}

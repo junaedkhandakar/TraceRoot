@@ -23,7 +23,6 @@ export function CropsPage() {
   const [activityCropId, setActivityCropId] = useState<string | null>(null);
   const [harvestCropId, setHarvestCropId] = useState<string | null>(null);
 
-  // Crop Form
   const [farmId, setFarmId] = useState('');
   const [cropName, setCropName] = useState('');
   const [variety, setVariety] = useState('');
@@ -35,14 +34,12 @@ export function CropsPage() {
   const [pricePerKgUsd, setPricePerKgUsd] = useState('0.45');
   const [isListedInMarket, setIsListedInMarket] = useState(true);
 
-  // Activity Form
   const [activityType, setActivityType] = useState<ActivityType>('irrigation');
   const [activityDate, setActivityDate] = useState('2026-12-01');
   const [activityDesc, setActivityDesc] = useState('');
   const [quantityUsed, setQuantityUsed] = useState('');
   const [costUsd, setCostUsd] = useState('0');
 
-  // Harvest Form
   const [actualYieldKg, setActualYieldKg] = useState('');
   const [actualHarvestDate, setActualHarvestDate] = useState('2026-12-01');
 
@@ -159,9 +156,11 @@ export function CropsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Crops & Agricultural Activities</h1>
-          <p className="text-sm text-stone-600">
-            Track crop lifecycle, cultivation activities, and recorded harvest yields.
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+            Crops & Agricultural Activities
+          </h1>
+          <p className="text-sm text-[#64748B]">
+            Track crop lifecycle stages, cultivation inputs, and recorded harvest yields.
           </p>
         </div>
         <Button onClick={() => setCropModalOpen(true)} disabled={availableFarms.length === 0}>
@@ -173,30 +172,35 @@ export function CropsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardBody>
-            <p className="text-xs font-medium uppercase text-stone-500">Cultivated Crop Area</p>
-            <p className="mt-1 text-2xl font-bold text-stone-900">{formatNumber(totalAcres)} ac</p>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody>
-            <p className="text-xs font-medium uppercase text-stone-500">Estimated Total Yield</p>
-            <p className="mt-1 text-2xl font-bold text-stone-900">
-              {formatNumber(totalEstYield)} kg
+            <p className="text-xs font-semibold text-[#64748B]">Cultivated Crop Area</p>
+            <p className="font-tabular mt-1.5 text-3xl font-bold text-[#0B1C30]">
+              {formatNumber(totalAcres)}{' '}
+              <span className="text-sm font-semibold text-[#64748B]">ac</span>
             </p>
           </CardBody>
         </Card>
         <Card>
           <CardBody>
-            <p className="text-xs font-medium uppercase text-stone-500">Recorded Harvest Yield</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-800">
-              {formatNumber(totalActualYield)} kg
+            <p className="text-xs font-semibold text-[#64748B]">Estimated Total Yield</p>
+            <p className="font-tabular mt-1.5 text-3xl font-bold text-[#0B1C30]">
+              {formatNumber(totalEstYield)}{' '}
+              <span className="text-sm font-semibold text-[#64748B]">kg</span>
+            </p>
+          </CardBody>
+        </Card>
+        <Card>
+          <CardBody>
+            <p className="text-xs font-semibold text-[#64748B]">Recorded Harvest Yield</p>
+            <p className="font-tabular mt-1.5 text-3xl font-bold text-[#047857]">
+              {formatNumber(totalActualYield)}{' '}
+              <span className="text-sm font-semibold text-[#64748B]">kg</span>
             </p>
           </CardBody>
         </Card>
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="w-56">
+        <div className="w-60">
           <Select
             aria-label="Filter crops by status"
             value={statusFilter}
@@ -248,36 +252,35 @@ export function CropsPage() {
                 />
                 <CardBody className="space-y-4">
                   <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-lg bg-stone-50 p-2.5">
-                      <span className="text-stone-500">Area & Planting</span>
-                      <p className="mt-0.5 font-semibold text-stone-900">
+                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
+                      <span className="text-[#64748B]">Area & Planting</span>
+                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
                         {formatNumber(crop.areaAcres)} ac · {formatDate(crop.plantingDate)}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-stone-50 p-2.5">
-                      <span className="text-stone-500">Estimated vs Actual Yield</span>
-                      <p className="mt-0.5 font-semibold text-stone-900">
+                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
+                      <span className="text-[#64748B]">Estimated vs Actual Yield</span>
+                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
                         {formatNumber(crop.estimatedYieldKg)} kg est. /{' '}
                         {crop.actualYieldKg ? `${formatNumber(crop.actualYieldKg)} kg` : 'Pending'}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-stone-50 p-2.5">
-                      <span className="text-stone-500">Market Availability</span>
-                      <p className="mt-0.5 font-semibold text-stone-900">
+                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
+                      <span className="text-[#64748B]">Market Availability</span>
+                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
                         {formatNumber(crop.availableForSaleKg)} kg{' '}
                         {crop.pricePerKgUsd ? `@ ${formatCurrency(crop.pricePerKgUsd)}/kg` : ''}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-stone-50 p-2.5">
-                      <span className="text-stone-500">Recorded Input Costs</span>
-                      <p className="mt-0.5 font-semibold text-stone-900">
+                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
+                      <span className="text-[#64748B]">Recorded Input Costs</span>
+                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
                         {formatCurrency(totalCost)} ({activities.length} logs)
                       </p>
                     </div>
                   </div>
 
-                  {/* Action Controls */}
-                  <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#E7E5E0]/80 pt-3">
                     <Button
                       size="sm"
                       variant="outline"
@@ -288,7 +291,7 @@ export function CropsPage() {
                     {crop.status !== 'harvested' && crop.status !== 'sold' && (
                       <Button
                         size="sm"
-                        variant="primary"
+                        variant="secondary"
                         onClick={() => {
                           setHarvestCropId(crop.id);
                           setActualYieldKg(String(crop.estimatedYieldKg));
@@ -323,25 +326,27 @@ export function CropsPage() {
                     </div>
                   </div>
 
-                  {/* Cultivation History */}
                   {activities.length > 0 && (
-                    <div className="space-y-1.5 border-t border-stone-100 pt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                    <div className="space-y-1.5 border-t border-[#E7E5E0]/80 pt-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                         Cultivation History
                       </p>
                       {activities.map((act) => (
                         <div
                           key={act.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-stone-50 px-3 py-1.5 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E7E5E0]/60 bg-[#FAF8F5] px-3 py-2 text-xs"
                         >
                           <div>
-                            <span className="font-semibold text-emerald-800">
+                            <span className="font-semibold text-[#047857]">
                               {toTitleLabel(act.activityType)}
                             </span>
-                            <span className="text-stone-500"> · {formatDate(act.date)} · </span>
-                            <span className="text-stone-700">{act.description}</span>
+                            <span className="font-tabular text-[#64748B]">
+                              {' '}
+                              · {formatDate(act.date)} ·{' '}
+                            </span>
+                            <span className="text-[#0B1C30]">{act.description}</span>
                           </div>
-                          <span className="text-stone-500">
+                          <span className="font-tabular text-[#64748B]">
                             {act.quantityUsed ? `${act.quantityUsed} · ` : ''}
                             {act.costUsd ? formatCurrency(act.costUsd) : ''}
                           </span>
@@ -356,7 +361,6 @@ export function CropsPage() {
         </div>
       )}
 
-      {/* Register Crop Modal */}
       <Modal
         open={cropModalOpen}
         onClose={() => setCropModalOpen(false)}
@@ -439,12 +443,12 @@ export function CropsPage() {
               onChange={(e) => setPricePerKgUsd(e.target.value)}
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-stone-700">
+          <label className="flex items-center gap-2 text-sm text-[#0B1C30]">
             <input
               type="checkbox"
               checked={isListedInMarket}
               onChange={(e) => setIsListedInMarket(e.target.checked)}
-              className="rounded border-stone-300 text-emerald-700"
+              className="rounded border-[#E7E5E0] text-[#0D2818]"
             />
             List produce in Corporate Buyer Marketplace
           </label>
@@ -457,7 +461,6 @@ export function CropsPage() {
         </form>
       </Modal>
 
-      {/* Log Activity Modal */}
       <Modal
         open={Boolean(activityCropId)}
         onClose={() => setActivityCropId(null)}
@@ -519,7 +522,6 @@ export function CropsPage() {
         </form>
       </Modal>
 
-      {/* Record Harvest Modal */}
       <Modal
         open={Boolean(harvestCropId)}
         onClose={() => setHarvestCropId(null)}

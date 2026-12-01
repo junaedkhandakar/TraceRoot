@@ -23,13 +23,11 @@ export function TraceabilityPage() {
   const [batchModalOpen, setBatchModalOpen] = useState(false);
   const [verifyBatchId, setVerifyBatchId] = useState<string | null>(null);
 
-  // Create Batch Form
   const [cropId, setCropId] = useState('');
   const [quantityKg, setQuantityKg] = useState('1000');
   const [harvestDate, setHarvestDate] = useState('2026-11-25');
   const [storageLocation, setStorageLocation] = useState('');
 
-  // Verify Quality Form
   const [qualityGrade, setQualityGrade] = useState<QualityGrade>('Grade A');
   const [qualityNotes, setQualityNotes] = useState('');
 
@@ -82,8 +80,10 @@ export function TraceabilityPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">QR Produce Traceability</h1>
-          <p className="text-sm text-stone-600">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+            QR Produce Traceability
+          </h1>
+          <p className="text-sm text-[#64748B]">
             Generate unique batch identifiers, scannable QR codes, and recorded quality checks.
           </p>
         </div>
@@ -120,30 +120,35 @@ export function TraceabilityPage() {
                     </div>
                   }
                 />
-                <CardBody className="flex flex-col gap-4 sm:flex-row">
-                  <div className="flex shrink-0 flex-col items-center justify-center rounded-lg border border-stone-200 bg-white p-3">
-                    <QRCodeSVG value={traceUrl} size={112} level="M" />
-                    <span className="mt-1.5 font-mono text-[10px] text-stone-500">
+                <CardBody className="flex flex-col gap-5 sm:flex-row">
+                  <div className="flex shrink-0 flex-col items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF8F5] p-3.5">
+                    <div className="rounded-lg bg-white p-2 shadow-xs">
+                      <QRCodeSVG value={traceUrl} size={112} level="M" />
+                    </div>
+                    <span className="font-tabular mt-2 text-[11px] font-semibold text-[#0D2818]">
                       {batch.batchCode}
                     </span>
                   </div>
 
                   <div className="flex flex-1 flex-col justify-between space-y-3 text-xs">
-                    <div className="space-y-1 text-stone-600">
+                    <div className="space-y-1.5 rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3 text-[#424843]">
                       <p>
-                        <strong>Producer:</strong> {farmer?.fullName ?? 'Unknown'}
+                        <strong className="text-[#0B1C30]">Producer:</strong>{' '}
+                        {farmer?.fullName ?? 'Unknown'}
                       </p>
                       <p>
-                        <strong>Origin Farm:</strong> {farm?.name ?? 'Unknown'} ({farm?.district})
+                        <strong className="text-[#0B1C30]">Origin Farm:</strong>{' '}
+                        {farm?.name ?? 'Unknown'} ({farm?.district})
                       </p>
                       <p>
-                        <strong>Harvest Date:</strong> {formatDate(batch.harvestDate)}
+                        <strong className="text-[#0B1C30]">Harvest Date:</strong>{' '}
+                        <span className="font-tabular">{formatDate(batch.harvestDate)}</span>
                       </p>
                       <p>
-                        <strong>Storage:</strong> {batch.storageLocation}
+                        <strong className="text-[#0B1C30]">Storage:</strong> {batch.storageLocation}
                       </p>
                       {batch.qualityNotes && (
-                        <p className="text-emerald-800">
+                        <p className="pt-1 text-[#047857]">
                           <strong>QA Notes:</strong> {batch.qualityNotes} (by{' '}
                           {batch.qualityVerifiedBy})
                         </p>
@@ -153,14 +158,14 @@ export function TraceabilityPage() {
                     <div className="flex flex-wrap gap-2">
                       <Link
                         to={`/trace/${batch.batchCode}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0D2818] hover:bg-[#FAF8F5]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" /> Public Trace View
                       </Link>
                       {user.role === 'admin' && (
                         <Button
                           size="sm"
-                          variant="outline"
+                          variant="secondary"
                           onClick={() => {
                             setVerifyBatchId(batch.id);
                             setQualityGrade(batch.qualityGrade);
@@ -179,7 +184,6 @@ export function TraceabilityPage() {
         </div>
       )}
 
-      {/* Create Batch Modal */}
       <Modal
         open={batchModalOpen}
         onClose={() => setBatchModalOpen(false)}
@@ -228,7 +232,6 @@ export function TraceabilityPage() {
         </form>
       </Modal>
 
-      {/* Quality Verification Modal */}
       <Modal
         open={Boolean(verifyBatchId)}
         onClose={() => setVerifyBatchId(null)}

@@ -65,9 +65,11 @@ export function FinancingPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Financing Applications</h1>
-          <p className="text-sm text-stone-600">
-            Submit seasonal input financing requests and track review status.
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+            Financing Applications
+          </h1>
+          <p className="text-sm text-[#64748B]">
+            Submit seasonal input financing requests and track administrative review status.
           </p>
         </div>
         {user.role === 'farmer' && (
@@ -113,14 +115,14 @@ export function FinancingPage() {
               />
               <CardBody className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-stone-700">{app.description}</p>
-                  <p className="text-lg font-bold text-emerald-800">
+                  <p className="text-sm text-[#424843]">{app.description}</p>
+                  <p className="font-tabular text-xl font-bold text-[#047857]">
                     {formatCurrency(app.requestedAmountUsd)}
                   </p>
                 </div>
 
                 {app.adminNotes && (
-                  <p className="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
+                  <p className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] px-3.5 py-2.5 text-xs text-[#424843]">
                     <strong>Review Note:</strong> {app.adminNotes}
                     {app.reviewedBy ? ` — ${app.reviewedBy}` : ''}
                   </p>
@@ -128,9 +130,10 @@ export function FinancingPage() {
 
                 {user.role === 'admin' &&
                   (app.status === 'submitted' || app.status === 'under_review') && (
-                    <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+                    <div className="flex flex-wrap gap-2 border-t border-[#E7E5E0]/80 pt-3">
                       <Button
                         size="sm"
+                        variant="secondary"
                         onClick={async () => {
                           await reviewFinancingApplication(
                             app.id,

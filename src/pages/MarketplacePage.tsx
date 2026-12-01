@@ -24,14 +24,12 @@ export function MarketplacePage() {
   const [inquiryCrop, setInquiryCrop] = useState<CropRecord | null>(null);
   const [buyerProfileModal, setBuyerProfileModal] = useState(false);
 
-  // Inquiry Form
   const [requestedQty, setRequestedQty] = useState('1000');
   const [offeredPrice, setOfferedPrice] = useState('');
   const [deliveryDate, setDeliveryDate] = useState('2026-12-20');
   const [deliveryLocation, setDeliveryLocation] = useState('');
   const [message, setMessage] = useState('');
 
-  // Buyer Profile Form
   const currentBuyer = useMemo(
     () => db?.buyers.find((b) => b.userId === user?.id),
     [db, user],
@@ -114,9 +112,11 @@ export function MarketplacePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Corporate Buyer Marketplace</h1>
-          <p className="text-sm text-stone-600">
-            Discover available farm produce and manage procurement inquiries.
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+            Corporate Buyer Marketplace
+          </h1>
+          <p className="text-sm text-[#64748B]">
+            Discover verified farm supply and manage B2B procurement inquiries.
           </p>
         </div>
         {user.role === 'buyer' && (
@@ -134,17 +134,16 @@ export function MarketplacePage() {
         )}
       </div>
 
-      {/* Filters */}
       <Card>
         <CardBody className="grid gap-3 sm:grid-cols-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-stone-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
               placeholder="Search crop, variety, or district..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+              className="w-full rounded-lg border border-[#E7E5E0] bg-white py-2 pr-3 pl-9 text-sm text-[#0B1C30] placeholder:text-[#64748B]/60 focus:border-[#0D2818] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20"
             />
           </div>
           <Select
@@ -167,7 +166,6 @@ export function MarketplacePage() {
         </CardBody>
       </Card>
 
-      {/* Produce Listings */}
       {listings.length === 0 ? (
         <EmptyState
           title="No matching produce listings"
@@ -194,30 +192,30 @@ export function MarketplacePage() {
                     </div>
                   }
                 />
-                <CardBody className="space-y-3">
-                  <div className="space-y-1.5 text-sm">
+                <CardBody className="space-y-4">
+                  <div className="space-y-2 rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-stone-500">Available Quantity</span>
-                      <span className="font-semibold text-stone-900">
+                      <span className="text-[#64748B]">Available Quantity</span>
+                      <span className="font-tabular font-semibold text-[#0B1C30]">
                         {formatNumber(crop.availableForSaleKg)} kg
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-stone-500">Indicative Price</span>
-                      <span className="font-semibold text-emerald-800">
+                      <span className="text-[#64748B]">Indicative Price</span>
+                      <span className="font-tabular font-semibold text-[#047857]">
                         {crop.pricePerKgUsd
                           ? `${formatCurrency(crop.pricePerKgUsd)} / kg`
                           : 'Negotiable'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-stone-500">Harvest Window</span>
-                      <span className="text-stone-700">
+                      <span className="text-[#64748B]">Harvest Window</span>
+                      <span className="font-tabular text-[#0B1C30]">
                         {formatDate(crop.actualHarvestDate || crop.expectedHarvestDate)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-stone-500">
-                      <MapPin className="h-3.5 w-3.5" />
+                    <div className="flex items-center gap-1 pt-1 text-[#64748B]">
+                      <MapPin className="h-3.5 w-3.5 text-[#10B981]" />
                       <span>{farm?.location ?? 'Registered Farm'}</span>
                     </div>
                   </div>
@@ -241,25 +239,24 @@ export function MarketplacePage() {
         </div>
       )}
 
-      {/* Procurement Inquiries Section */}
       <Card>
         <CardHeader
           title="Procurement Inquiries"
-          subtitle="Track buyer inquiries and producer responses"
+          subtitle="Track buyer requests and producer acceptance status"
         />
         <CardBody>
           {visibleInquiries.length === 0 ? (
-            <p className="text-sm text-stone-500">No procurement inquiries yet.</p>
+            <p className="text-sm text-[#64748B]">No procurement inquiries yet.</p>
           ) : (
             <div className="space-y-3">
               {visibleInquiries.map((inq) => (
                 <div
                   key={inq.id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-stone-200 p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E7E5E0] bg-[#FAF8F5] p-4 sm:flex-row sm:items-center"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-stone-900">{inq.cropName}</span>
+                      <span className="font-semibold text-[#0B1C30]">{inq.cropName}</span>
                       <Badge
                         variant={
                           inq.status === 'accepted' || inq.status === 'fulfilled'
@@ -273,18 +270,20 @@ export function MarketplacePage() {
                       </Badge>
                       <DemoBadge show={inq.isDemo} />
                     </div>
-                    <p className="text-xs text-stone-600">
+                    <p className="text-xs text-[#424843]">
                       <strong>{inq.buyerCompany}</strong> requested{' '}
-                      <strong>{formatNumber(inq.requestedQuantityKg)} kg</strong>
+                      <strong className="font-tabular">
+                        {formatNumber(inq.requestedQuantityKg)} kg
+                      </strong>
                       {inq.offeredPricePerKgUsd
                         ? ` at ${formatCurrency(inq.offeredPricePerKgUsd)}/kg`
                         : ''}{' '}
                       · Delivery to {inq.deliveryLocation} by{' '}
-                      {formatDate(inq.preferredDeliveryDate)}
+                      <span className="font-tabular">{formatDate(inq.preferredDeliveryDate)}</span>
                     </p>
-                    <p className="text-xs text-stone-500">&ldquo;{inq.message}&rdquo;</p>
+                    <p className="text-xs text-[#64748B]">&ldquo;{inq.message}&rdquo;</p>
                     {inq.farmerResponseNote && (
-                      <p className="text-xs font-medium text-emerald-800">
+                      <p className="text-xs font-semibold text-[#047857]">
                         Response: {inq.farmerResponseNote}
                       </p>
                     )}
@@ -295,7 +294,7 @@ export function MarketplacePage() {
                       <div className="flex shrink-0 gap-2">
                         <Button
                           size="sm"
-                          variant="primary"
+                          variant="secondary"
                           onClick={async () => {
                             await updateInquiryStatus(
                               inq.id,
@@ -332,7 +331,6 @@ export function MarketplacePage() {
         </CardBody>
       </Card>
 
-      {/* Submit Inquiry Modal */}
       <Modal
         open={Boolean(inquiryCrop)}
         onClose={() => setInquiryCrop(null)}
@@ -389,7 +387,6 @@ export function MarketplacePage() {
         </form>
       </Modal>
 
-      {/* Buyer Profile Modal */}
       <Modal
         open={buyerProfileModal}
         onClose={() => setBuyerProfileModal(false)}
