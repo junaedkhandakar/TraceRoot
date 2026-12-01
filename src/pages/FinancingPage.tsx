@@ -58,7 +58,7 @@ export function FinancingPage() {
   }, [db, user]);
 
   if (!db || !user) {
-    return <LoadingSpinner label="Loading financing applications..." />;
+    return <LoadingSpinner label={t('loadingFinancing')} />;
   }
 
   const currentApp = visibleApps.find((a) =>
@@ -82,7 +82,7 @@ export function FinancingPage() {
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!primaryFarmer) {
-      showToast('A farmer profile is required to submit a financing application.', 'error');
+      showToast(t('farmerProfileRequired'), 'error');
       return;
     }
     await createFinancingApplication({
@@ -108,32 +108,32 @@ export function FinancingPage() {
   return (
     <div className="flex flex-col gap-4">
       {/* Primary CTA */}
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0D631B] p-4 shadow-md">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-primary p-4 shadow-float">
         <button
           type="button"
           onClick={() => setApplyModalOpen(true)}
           className="flex min-h-[56px] flex-1 items-center gap-3 text-left transition-transform active:scale-[0.98]"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#2E7D32]">
-            <Landmark className="h-7 w-7 text-[#CBFFC2]" />
-          </div>
-          <div className="flex min-w-0 flex-col">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container">
+            <Landmark className="h-7 w-7 text-on-primary-container" aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-col">
             <span className="text-xl leading-7 font-semibold text-white">
               {t('applyForFinancing')}
             </span>
-            <span className="text-sm leading-5 text-[#CBFFC2]">{t('easyInstalments')}</span>
-          </div>
+            <span className="text-sm leading-5 text-on-primary-container">{t('easyInstalments')}</span>
+          </span>
         </button>
         <button
           type="button"
-          aria-label={t('listen')}
+          aria-label={`${t('applyForFinancing')} ${t('listen')}`}
           onClick={() => readOut('apply', t('applyForFinancing'))}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-on-primary-container/20 text-white transition-colors hover:bg-on-primary-container/30"
         >
           {readingId === 'apply' ? (
-            <Loader2 className="h-6 w-6 animate-spin" />
+            <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
           ) : (
-            <Volume2 className="h-6 w-6" />
+            <Volume2 className="h-6 w-6" aria-hidden="true" />
           )}
         </button>
       </div>
@@ -142,17 +142,17 @@ export function FinancingPage() {
       <MobileCard className="flex flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A3F69C] text-[#002204]">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-xs leading-4 font-medium text-[#40493D]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-on-primary-fixed">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-xs leading-4 font-medium text-on-surface-variant">
                 {t('yourEligibility')}
               </span>
-              <h2 className="font-tabular truncate text-2xl leading-8 font-semibold text-[#0D631B]">
+              <span className="font-tabular truncate text-2xl leading-8 font-semibold text-primary">
                 {formatCurrency(ELIGIBILITY_USD)} {t('eligibleUpTo')}
-              </h2>
-            </div>
+              </span>
+            </span>
           </div>
           <button
             type="button"
@@ -160,33 +160,35 @@ export function FinancingPage() {
             onClick={() =>
               readOut('eligibility', `${t('yourEligibility')} ${formatCurrency(ELIGIBILITY_USD)}`)
             }
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EFF4FF] text-[#0D631B] transition-transform active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-primary transition-transform active:scale-95"
           >
             {readingId === 'eligibility' ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
             ) : (
-              <Volume2 className="h-5 w-5" />
+              <Volume2 className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
         </div>
 
-        <div className="flex items-center gap-4 rounded-xl bg-[#EFF4FF] p-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#A3F69C] text-[#002204]">
-            <ShieldCheck className="h-8 w-8" />
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <span className="text-base leading-6 font-semibold text-[#121C2A]">
+        <div className="flex items-center gap-4 rounded-xl bg-surface-container-low p-4">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-on-primary-fixed">
+            <ShieldCheck className="h-8 w-8" aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-base leading-6 font-semibold text-on-surface">
               {t('cropsAndLandVerified')}
             </span>
-            <span className="text-sm leading-5 text-[#40493D]">{t('eligibleNoCollateral')}</span>
-          </div>
+            <span className="text-sm leading-5 text-on-surface-variant">
+              {t('eligibleNoCollateral')}
+            </span>
+          </span>
         </div>
       </MobileCard>
 
       {/* Stage tracker */}
       <MobileCard className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-lg leading-6 font-semibold text-[#121C2A]">
+          <h3 className="text-lg leading-6 font-semibold text-on-surface">
             {t('applicationStages')}
           </h3>
           <Pill tone="primary">3 {t('simpleStages')}</Pill>
@@ -199,25 +201,25 @@ export function FinancingPage() {
             const isCurrent = currentApp ? stageFor(currentApp.status) === index : false;
             return (
               <div key={stage.key} className="flex flex-col items-center gap-1 text-center">
-                <div
-                  className={`flex h-14 w-14 items-center justify-center rounded-xl shadow-sm ${
-                    reached ? 'bg-[#0D631B] text-white' : 'bg-[#A3F69C] text-[#002204]'
+                <span
+                  className={`flex h-14 w-14 items-center justify-center rounded-xl shadow-inset ${
+                    reached ? 'bg-primary text-white' : 'bg-primary-fixed text-on-primary-fixed'
                   }`}
                 >
-                  <Icon className="h-7 w-7" />
-                </div>
-                <span className="mt-1 text-sm leading-5 font-medium text-[#121C2A]">
+                  <Icon className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <span className="mt-1 text-sm leading-5 font-medium text-on-surface">
                   {stage.label}
                 </span>
                 <span
                   className={`text-[11px] leading-4 ${
-                    reached ? 'font-medium text-[#0D631B]' : 'text-[#6E3900]'
+                    reached ? 'font-medium text-primary' : 'text-on-tertiary-fixed-variant'
                   }`}
                 >
                   {reached ? t('completed') : t('ready')}
                 </span>
                 {isCurrent && (
-                  <span className="mt-0.5 rounded-full bg-[#EFF4FF] px-2 py-0.5 text-[10px] font-semibold text-[#40493D]">
+                  <span className="mt-0.5 rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">
                     {t('currentStage')}
                   </span>
                 )}
@@ -230,10 +232,12 @@ export function FinancingPage() {
       {/* Current application status */}
       <MobileCard className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs leading-4 font-medium text-[#40493D]">{t('currentStatus')}</span>
+          <span className="text-xs leading-4 font-medium text-on-surface-variant">
+            {t('currentStatus')}
+          </span>
           {currentApp && (
             <Pill tone={currentApp.status === 'approved' ? 'primary' : 'tertiary'}>
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {toTitleLabel(currentApp.status)}
             </Pill>
           )}
@@ -241,41 +245,44 @@ export function FinancingPage() {
 
         {!currentApp ? (
           <EmptyState
-            title="No active application"
-            description="Submit a financing request to see its review progress here."
+            title={t('noActiveApplication')}
+            description={t('noActiveApplicationDescription')}
           />
         ) : (
           <>
-            <div className="flex items-center gap-4 rounded-xl bg-[#A3F69C]/40 p-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0D631B] text-white">
-                <ThumbsUp className="h-6 w-6" />
-              </div>
-              <div className="flex min-w-0 flex-col">
-                <span className="text-base leading-6 font-semibold text-[#002204]">
+            <div className="flex items-center gap-4 rounded-xl bg-primary-fixed/40 p-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+                <ThumbsUp className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-base leading-6 font-semibold text-on-primary-fixed">
                   {t('loanApprovedTitle')}
                 </span>
-                <span className="text-sm leading-5 text-[#002204]/80">{t('loanApprovedNote')}</span>
-              </div>
+                <span className="text-sm leading-5 text-on-primary-fixed-variant">
+                  {t('loanApprovedNote')}
+                </span>
+              </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#EFF4FF] p-4">
-              <div className="flex min-w-0 flex-col">
-                <span className="text-base leading-6 font-semibold text-[#121C2A]">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-base leading-6 font-semibold text-on-surface">
                   {currentApp.purpose}
                 </span>
-                <span className="text-sm leading-5 text-[#40493D]">
+                <span className="text-sm leading-5 text-on-surface-variant">
                   {formatDate(currentApp.createdAt)} · {currentApp.repaymentTermMonths}{' '}
                   {t('monthUnit')}
                 </span>
-              </div>
-              <span className="font-tabular shrink-0 text-xl leading-7 font-bold text-[#0D631B]">
+              </span>
+              <span className="font-tabular shrink-0 text-xl leading-7 font-bold text-primary">
                 {formatCurrency(currentApp.requestedAmountUsd)}
               </span>
             </div>
 
             {currentApp.adminNotes && (
-              <p className="rounded-xl bg-[#EFF4FF] px-4 py-3 text-sm leading-5 text-[#40493D]">
-                <strong className="text-[#121C2A]">Review Note:</strong> {currentApp.adminNotes}
+              <p className="rounded-xl bg-surface-container-low px-4 py-3 text-sm leading-5 text-on-surface-variant">
+                <strong className="text-on-surface">{t('reviewNoteLabel')}</strong>{' '}
+                {currentApp.adminNotes}
                 {currentApp.reviewedBy ? ` — ${currentApp.reviewedBy}` : ''}
               </p>
             )}
@@ -286,23 +293,28 @@ export function FinancingPage() {
       {/* Previous applications */}
       {previousApps.length > 0 && (
         <MobileCard className="flex flex-col gap-3 p-5">
-          <h3 className="text-lg leading-6 font-semibold text-[#121C2A]">
+          <h3 className="text-lg leading-6 font-semibold text-on-surface">
             {t('previousApplication')}
           </h3>
           {previousApps.map((app) => (
             <div
               key={app.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-[#EFF4FF] p-4"
+              className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4"
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <Hourglass className="h-5 w-5 shrink-0 text-[#844500]" />
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate text-base leading-6 font-semibold text-[#121C2A]">
+              <span className="flex min-w-0 items-center gap-3">
+                <Hourglass
+                  className="h-5 w-5 shrink-0 text-tertiary"
+                  aria-hidden="true"
+                />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-base leading-6 font-semibold text-on-surface">
                     {app.purpose}
                   </span>
-                  <span className="truncate text-sm leading-5 text-[#40493D]">{app.description}</span>
-                </div>
-              </div>
+                  <span className="truncate text-sm leading-5 text-on-surface-variant">
+                    {app.description}
+                  </span>
+                </span>
+              </span>
               <Pill tone={app.status === 'rejected' ? 'secondary' : 'tertiary'}>
                 {toTitleLabel(app.status)}
               </Pill>
@@ -312,35 +324,35 @@ export function FinancingPage() {
       )}
 
       {/* Trust banner */}
-      <div className="flex items-center gap-4 overflow-hidden rounded-xl bg-[#EFF4FF] p-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#A3F69C] text-[#002204]">
-          <Banknote className="h-9 w-9" />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-base leading-6 font-semibold text-[#121C2A]">
+      <div className="flex items-center gap-4 overflow-hidden rounded-xl bg-surface-container-low p-4">
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-on-primary-fixed">
+          <Banknote className="h-9 w-9" aria-hidden="true" />
+        </span>
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="text-base leading-6 font-semibold text-on-surface">
             {t('easySafeLoan')}
           </span>
-          <span className="text-sm leading-5 text-[#40493D]">{t('easySafeLoanNote')}</span>
-        </div>
+          <span className="text-sm leading-5 text-on-surface-variant">{t('easySafeLoanNote')}</span>
+        </span>
       </div>
 
       {/* Admin review controls */}
       {user.role === 'admin' && visibleApps.length > 0 && (
         <MobileCard className="flex flex-col gap-3 p-5">
-          <h3 className="text-lg leading-6 font-semibold text-[#121C2A]">
-            {t('currentStatus')} — Admin Review
+          <h3 className="text-lg leading-6 font-semibold text-on-surface">
+            {t('currentStatus')} — {t('adminReview')}
           </h3>
           {visibleApps.map((app) => (
-            <div key={app.id} className="flex flex-col gap-2 rounded-xl bg-[#EFF4FF] p-4">
+            <div key={app.id} className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-semibold text-[#121C2A]">
+                <span className="truncate font-semibold text-on-surface">
                   {app.farmerName} — {app.purpose}
                 </span>
                 <Pill tone={app.status === 'approved' ? 'primary' : 'tertiary'}>
                   {toTitleLabel(app.status)}
                 </Pill>
               </div>
-              <p className="font-tabular text-sm text-[#40493D]">
+              <p className="font-tabular text-sm text-on-surface-variant">
                 {formatCurrency(app.requestedAmountUsd)} · {app.repaymentTermMonths}{' '}
                 {t('monthUnit')}
               </p>
@@ -357,10 +369,10 @@ export function FinancingPage() {
                         'Approved in MVP review workflow.',
                       );
                       await refreshDb();
-                      showToast('Application approved.');
+                      showToast(t('applicationApproved'));
                     }}
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" /> {t('approve')}
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('approve')}
                   </Button>
                   <Button
                     size="sm"
@@ -373,10 +385,10 @@ export function FinancingPage() {
                         'Declined — additional farm records required.',
                       );
                       await refreshDb();
-                      showToast('Application marked as rejected.');
+                      showToast(t('applicationRejected'));
                     }}
                   >
-                    <XCircle className="h-3.5 w-3.5" /> {t('reject')}
+                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> {t('reject')}
                   </Button>
                 </div>
               )}
@@ -388,23 +400,23 @@ export function FinancingPage() {
       <Modal
         open={applyModalOpen}
         onClose={() => setApplyModalOpen(false)}
-        title="Submit Financing Request"
+        title={t('submitFinancingRequest')}
       >
         <form onSubmit={handleSubmitApplication} className="space-y-4">
           <Select
-            label="Financing Purpose"
+            label={t('financingPurposeLabel')}
             value={purpose}
             onChange={(e) => setPurpose(e.target.value as FinancingApplication['purpose'])}
             options={[
-              { value: 'Seeds & Inputs', label: 'Seeds & Inputs' },
-              { value: 'Irrigation Equipment', label: 'Irrigation Equipment' },
-              { value: 'Harvest & Storage', label: 'Harvest & Storage' },
-              { value: 'Working Capital', label: 'Working Capital' },
+              { value: 'Seeds & Inputs', label: t('purposeSeedsInputs') },
+              { value: 'Irrigation Equipment', label: t('purposeIrrigationEquipment') },
+              { value: 'Harvest & Storage', label: t('purposeHarvestStorage') },
+              { value: 'Working Capital', label: t('purposeWorkingCapital') },
             ]}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
-              label="Requested Amount (USD)"
+              label={t('requestedAmountLabel')}
               type="number"
               min="50"
               required
@@ -412,7 +424,7 @@ export function FinancingPage() {
               onChange={(e) => setAmount(e.target.value)}
             />
             <Input
-              label="Repayment Term (Months)"
+              label={t('repaymentTermLabel')}
               type="number"
               min="1"
               max="36"
@@ -422,17 +434,17 @@ export function FinancingPage() {
             />
           </div>
           <Textarea
-            label="Use of Funds & Crop Plan"
+            label={t('useOfFundsLabel')}
             required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Explain how the funds will support this season's cultivation..."
+            placeholder={t('useOfFundsPlaceholder')}
           />
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setApplyModalOpen(false)}>
-              Cancel
+              {t('cancel')}
             </Button>
-            <Button type="submit">Submit Application</Button>
+            <Button type="submit">{t('submitApplication')}</Button>
           </div>
         </form>
       </Modal>

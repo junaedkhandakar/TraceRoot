@@ -114,10 +114,10 @@ export function MarketplacePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+          <h1 className="text-2xl font-bold tracking-tight text-on-surface">
             {t('marketTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">{t('marketSub')}</p>
+          <p className="text-sm text-on-surface-variant">{t('marketSub')}</p>
         </div>
         {user.role === 'buyer' && (
           <Button
@@ -137,13 +137,14 @@ export function MarketplacePage() {
       <Card>
         <CardBody className="grid gap-3 sm:grid-cols-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-on-surface-variant" />
             <input
               type="text"
-              placeholder="Search crop, variety, or district..."
+              aria-label={t('searchProducePlaceholder')}
+              placeholder={t('searchProducePlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-[#E7E5E0] bg-white py-2 pr-3 pl-9 text-sm text-[#0B1C30] placeholder:text-[#64748B]/60 focus:border-[#0D2818] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20"
+              className="w-full rounded-lg border border-border bg-surface-container-lowest py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/20"
             />
           </div>
           <Select
@@ -193,29 +194,29 @@ export function MarketplacePage() {
                   }
                 />
                 <CardBody className="space-y-4">
-                  <div className="space-y-2 rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3 text-xs">
+                  <div className="space-y-2 rounded-lg border border-border/70 bg-surface p-3 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#64748B]">Available Quantity</span>
-                      <span className="font-tabular font-semibold text-[#0B1C30]">
+                      <span className="text-on-surface-variant">Available Quantity</span>
+                      <span className="font-tabular font-semibold text-on-surface">
                         {formatNumber(crop.availableForSaleKg)} kg
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#64748B]">Indicative Price</span>
-                      <span className="font-tabular font-semibold text-[#047857]">
+                      <span className="text-on-surface-variant">Indicative Price</span>
+                      <span className="font-tabular font-semibold text-primary">
                         {crop.pricePerKgUsd
                           ? `${formatCurrency(crop.pricePerKgUsd)} / kg`
                           : 'Negotiable'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#64748B]">Harvest Window</span>
-                      <span className="font-tabular text-[#0B1C30]">
+                      <span className="text-on-surface-variant">Harvest Window</span>
+                      <span className="font-tabular text-on-surface">
                         {formatDate(crop.actualHarvestDate || crop.expectedHarvestDate)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 pt-1 text-[#64748B]">
-                      <MapPin className="h-3.5 w-3.5 text-[#10B981]" />
+                    <div className="flex items-center gap-1 pt-1 text-on-surface-variant">
+                      <MapPin className="h-3.5 w-3.5 text-primary-container" />
                       <span>{farm?.location ?? 'Registered Farm'}</span>
                     </div>
                   </div>
@@ -246,17 +247,17 @@ export function MarketplacePage() {
         />
         <CardBody>
           {visibleInquiries.length === 0 ? (
-            <p className="text-sm text-[#64748B]">No procurement inquiries yet.</p>
+            <p className="text-sm text-on-surface-variant">No procurement inquiries yet.</p>
           ) : (
             <div className="space-y-3">
               {visibleInquiries.map((inq) => (
                 <div
                   key={inq.id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E7E5E0] bg-[#FAF8F5] p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[#0B1C30]">{inq.cropName}</span>
+                      <span className="font-semibold text-on-surface">{inq.cropName}</span>
                       <Badge
                         variant={
                           inq.status === 'accepted' || inq.status === 'fulfilled'
@@ -270,7 +271,7 @@ export function MarketplacePage() {
                       </Badge>
                       <DemoBadge show={inq.isDemo} />
                     </div>
-                    <p className="text-xs text-[#424843]">
+                    <p className="text-xs text-on-surface-variant">
                       <strong>{inq.buyerCompany}</strong> requested{' '}
                       <strong className="font-tabular">
                         {formatNumber(inq.requestedQuantityKg)} kg
@@ -281,9 +282,9 @@ export function MarketplacePage() {
                       · Delivery to {inq.deliveryLocation} by{' '}
                       <span className="font-tabular">{formatDate(inq.preferredDeliveryDate)}</span>
                     </p>
-                    <p className="text-xs text-[#64748B]">&ldquo;{inq.message}&rdquo;</p>
+                    <p className="text-xs text-on-surface-variant">&ldquo;{inq.message}&rdquo;</p>
                     {inq.farmerResponseNote && (
-                      <p className="text-xs font-semibold text-[#047857]">
+                      <p className="text-xs font-semibold text-primary">
                         Response: {inq.farmerResponseNote}
                       </p>
                     )}

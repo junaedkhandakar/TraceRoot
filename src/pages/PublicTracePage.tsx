@@ -32,7 +32,7 @@ export function PublicTracePage() {
           records.
         </Alert>
         <div className="mt-4">
-          <Link to="/login" className="text-sm font-semibold text-[#0D2818] hover:underline">
+          <Link to="/login" className="text-sm font-semibold text-primary-active hover:underline">
             Return to TraceRoot
           </Link>
         </div>
@@ -46,17 +46,17 @@ export function PublicTracePage() {
   const activities = db.activities.filter((a) => a.cropId === batch.cropId);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] px-4 py-8">
+    <div className="min-h-screen bg-surface px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center justify-between rounded-xl bg-[#0D2818] px-5 py-4 text-white">
+        <div className="flex items-center justify-between rounded-xl bg-primary-active px-5 py-4 text-white">
           <Link
             to="/traceability"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#AFCEB6] hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-primary-fixed-variant hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" /> Back to TraceRoot
           </Link>
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#10B981]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-container">
               <Leaf className="h-4 w-4 text-white" />
             </div>
             <span className="font-bold tracking-tight">TraceRoot Provenance</span>
@@ -82,60 +82,60 @@ export function PublicTracePage() {
             }
           />
           <CardBody className="flex flex-col gap-6 sm:flex-row">
-            <div className="flex shrink-0 flex-col items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF8F5] p-4">
-              <div className="rounded-lg bg-white p-2">
+            <div className="flex shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-surface p-4">
+              <div className="rounded-lg bg-surface-container-lowest p-2">
                 <QRCodeSVG value={window.location.href} size={136} level="M" />
               </div>
-              <span className="font-tabular mt-2 text-xs font-semibold text-[#0D2818]">
+              <span className="font-tabular mt-2 text-xs font-semibold text-primary-active">
                 {batch.batchCode}
               </span>
             </div>
 
             <div className="grid flex-1 gap-3 text-sm sm:grid-cols-2">
-              <div className="rounded-lg bg-[#FAF8F5] p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-lg bg-surface p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   Producer
                 </p>
-                <p className="mt-0.5 font-semibold text-[#0B1C30]">
+                <p className="mt-0.5 font-semibold text-on-surface">
                   {farmer?.fullName ?? 'Recorded'}
                 </p>
               </div>
-              <div className="rounded-lg bg-[#FAF8F5] p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-lg bg-surface p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   Origin Farm
                 </p>
-                <p className="mt-0.5 font-semibold text-[#0B1C30]">
+                <p className="mt-0.5 font-semibold text-on-surface">
                   {farm?.name ?? 'Farm'} ({farm?.district})
                 </p>
               </div>
-              <div className="rounded-lg bg-[#FAF8F5] p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-lg bg-surface p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   Harvest Date
                 </p>
-                <p className="font-tabular mt-0.5 font-semibold text-[#0B1C30]">
+                <p className="font-tabular mt-0.5 font-semibold text-on-surface">
                   {formatDate(batch.harvestDate)}
                 </p>
               </div>
-              <div className="rounded-lg bg-[#FAF8F5] p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-lg bg-surface p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   Storage Facility
                 </p>
-                <p className="mt-0.5 font-semibold text-[#0B1C30]">{batch.storageLocation}</p>
+                <p className="mt-0.5 font-semibold text-on-surface">{batch.storageLocation}</p>
               </div>
-              <div className="rounded-lg bg-[#FAF8F5] p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-lg bg-surface p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   Season & Planting
                 </p>
-                <p className="font-tabular mt-0.5 font-semibold text-[#0B1C30]">
+                <p className="font-tabular mt-0.5 font-semibold text-on-surface">
                   {crop?.season ?? '—'} · {formatDate(crop?.plantingDate)}
                 </p>
               </div>
-              <div className="rounded-lg bg-[#FAF8F5] p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-lg bg-surface p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   Coordinates
                 </p>
-                <p className="font-tabular mt-0.5 inline-flex items-center gap-1 font-semibold text-[#0B1C30]">
-                  <MapPin className="h-3.5 w-3.5 text-[#10B981]" />
+                <p className="font-tabular mt-0.5 inline-flex items-center gap-1 font-semibold text-on-surface">
+                  <MapPin className="h-3.5 w-3.5 text-primary-container" />
                   {farm?.coordinates || farm?.location || '—'}
                 </p>
               </div>
@@ -146,15 +146,15 @@ export function PublicTracePage() {
         <Card>
           <CardHeader title="Quality Verification" />
           <CardBody className="space-y-2 text-sm">
-            <div className="flex items-center gap-2 font-semibold text-[#0B1C30]">
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+            <div className="flex items-center gap-2 font-semibold text-on-surface">
+              <ShieldCheck className="h-4 w-4 text-primary-container" />
               <span>Grade: {batch.qualityGrade}</span>
             </div>
-            <p className="text-[#424843]">
+            <p className="text-on-surface-variant">
               {batch.qualityNotes || 'No quality inspection notes recorded yet.'}
             </p>
             {batch.qualityVerifiedBy && (
-              <p className="text-xs text-[#64748B]">Recorded by: {batch.qualityVerifiedBy}</p>
+              <p className="text-xs text-on-surface-variant">Recorded by: {batch.qualityVerifiedBy}</p>
             )}
           </CardBody>
         </Card>
@@ -163,7 +163,7 @@ export function PublicTracePage() {
           <CardHeader title="Recorded Cultivation Timeline" />
           <CardBody>
             {activities.length === 0 ? (
-              <p className="text-sm text-[#64748B]">
+              <p className="text-sm text-on-surface-variant">
                 No cultivation activities logged for this crop.
               </p>
             ) : (
@@ -171,19 +171,19 @@ export function PublicTracePage() {
                 {activities.map((act) => (
                   <div
                     key={act.id}
-                    className="flex items-start gap-3 rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3.5 text-sm"
+                    className="flex items-start gap-3 rounded-lg border border-border/70 bg-surface p-3.5 text-sm"
                   >
-                    <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
+                    <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-primary-container" />
                     <div>
-                      <p className="font-semibold text-[#0B1C30]">
+                      <p className="font-semibold text-on-surface">
                         {toTitleLabel(act.activityType)} ·{' '}
-                        <span className="font-tabular text-xs text-[#64748B]">
+                        <span className="font-tabular text-xs text-on-surface-variant">
                           {formatDate(act.date)}
                         </span>
                       </p>
-                      <p className="text-[#424843]">{act.description}</p>
+                      <p className="text-on-surface-variant">{act.description}</p>
                       {act.quantityUsed && (
-                        <p className="font-tabular mt-0.5 text-xs text-[#64748B]">
+                        <p className="font-tabular mt-0.5 text-xs text-on-surface-variant">
                           Input: {act.quantityUsed}
                         </p>
                       )}

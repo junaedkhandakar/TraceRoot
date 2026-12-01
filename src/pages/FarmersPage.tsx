@@ -138,13 +138,13 @@ export function FarmersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+          <h1 className="text-2xl font-bold tracking-tight text-on-surface">
             {t('farmersTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">{t('farmersSub')}</p>
+          <p className="text-sm text-on-surface-variant">{t('farmersSub')}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-tabular hidden rounded-lg border border-[#E7E5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#424843] sm:inline-block">
+          <span className="font-tabular hidden rounded-lg border border-border bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface-variant sm:inline-block">
             {filteredFarmers.length} · {formatNumber(totalShownAcres)} {t('acres')}
           </span>
           {user.role === 'admin' && (
@@ -158,13 +158,14 @@ export function FarmersPage() {
       <Card>
         <CardBody className="grid gap-3 sm:grid-cols-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-on-surface-variant" />
             <input
               type="text"
+              aria-label={t('searchFarmersPlaceholder')}
               placeholder={t('searchFarmersPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-[#E7E5E0] bg-white py-2 pr-3 pl-9 text-sm text-[#0B1C30] placeholder:text-[#64748B]/60 focus:border-[#0D2818] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20"
+              className="w-full rounded-lg border border-border bg-surface-container-lowest py-2 pr-3 pl-9 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/20"
             />
           </div>
           <Select
@@ -224,24 +225,24 @@ export function FarmersPage() {
                   }
                 />
                 <CardBody className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3 text-xs">
+                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/70 bg-surface p-3 text-xs">
                     <div>
-                      <span className="text-[#64748B]">Contact</span>
-                      <p className="font-tabular mt-0.5 flex items-center gap-1 font-semibold text-[#0B1C30]">
-                        <Phone className="h-3 w-3 text-[#10B981]" />
+                      <span className="text-on-surface-variant">Contact</span>
+                      <p className="font-tabular mt-0.5 flex items-center gap-1 font-semibold text-on-surface">
+                        <Phone className="h-3 w-3 text-primary-container" />
                         {farmer.phone || '—'}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Total Land</span>
-                      <p className="font-tabular mt-0.5 flex items-center gap-1 font-semibold text-[#0B1C30]">
-                        <MapPin className="h-3 w-3 text-[#10B981]" />
+                      <span className="text-on-surface-variant">Total Land</span>
+                      <p className="font-tabular mt-0.5 flex items-center gap-1 font-semibold text-on-surface">
+                        <MapPin className="h-3 w-3 text-primary-container" />
                         {formatNumber(farmer.totalAcres)} ac
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#64748B]">Crops</span>
-                      <p className="font-tabular mt-0.5 font-semibold text-[#0B1C30]">
+                      <span className="text-on-surface-variant">Crops</span>
+                      <p className="font-tabular mt-0.5 font-semibold text-on-surface">
                         {farmerCrops.length} recorded
                       </p>
                     </div>
@@ -257,9 +258,9 @@ export function FarmersPage() {
                     </div>
                   )}
 
-                  <div className="space-y-2 border-t border-[#E7E5E0]/80 pt-3">
+                  <div className="space-y-2 border-t border-border/80 pt-3">
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                         {t('registeredFarms')} ({farmerFarms.length})
                       </p>
                       <Button
@@ -275,25 +276,25 @@ export function FarmersPage() {
                     </div>
 
                     {farmerFarms.length === 0 ? (
-                      <p className="text-xs text-[#64748B]">{t('noFarmsYet')}</p>
+                      <p className="text-xs text-on-surface-variant">{t('noFarmsYet')}</p>
                     ) : (
                       <div className="space-y-1.5">
                         {farmerFarms.map((farm) => (
                           <div
                             key={farm.id}
-                            className="flex items-center justify-between rounded-lg border border-[#E7E5E0]/60 bg-[#FAF8F5] px-3 py-2 text-xs"
+                            className="flex items-center justify-between rounded-lg border border-border/60 bg-surface px-3 py-2 text-xs"
                           >
                             <div className="flex items-center gap-2">
-                              <Tractor className="h-3.5 w-3.5 text-[#047857]" />
+                              <Tractor className="h-3.5 w-3.5 text-primary" />
                               <div>
-                                <span className="font-semibold text-[#0B1C30]">{farm.name}</span>
-                                <span className="text-[#64748B]">
+                                <span className="font-semibold text-on-surface">{farm.name}</span>
+                                <span className="text-on-surface-variant">
                                   {' '}
                                   · {farm.soilType} · {farm.irrigationType}
                                 </span>
                               </div>
                             </div>
-                            <span className="font-tabular font-semibold text-[#0B1C30]">
+                            <span className="font-tabular font-semibold text-on-surface">
                               {formatNumber(farm.sizeAcres)} ac ({farm.ownershipType})
                             </span>
                           </div>
@@ -303,7 +304,7 @@ export function FarmersPage() {
                   </div>
 
                   {user.role === 'admin' && (
-                    <div className="flex flex-wrap gap-2 border-t border-[#E7E5E0]/80 pt-3">
+                    <div className="flex flex-wrap gap-2 border-t border-border/80 pt-3">
                       {farmer.status !== 'verified' && (
                         <Button
                           size="sm"

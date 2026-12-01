@@ -105,7 +105,7 @@ describe('Farmer Mobile UI', () => {
     const increase = screen.getByRole('button', { name: 'Increase' });
 
     // Quantity starts at 1 man.
-    const quantityLabel = screen.getByText(/Total Weight/);
+    const quantityLabel = screen.getByText(/Total weight/);
     expect(quantityLabel).toBeInTheDocument();
 
     await user.click(increase);
@@ -119,11 +119,11 @@ describe('Farmer Mobile UI', () => {
     await renderFarmerPage(<FinancingPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Apply for a Loan')).toBeInTheDocument();
+      expect(screen.getByText('Apply for Financing')).toBeInTheDocument();
     });
 
     // Primary CTA + eligibility
-    expect(screen.getByText('Easy seasonal instalments')).toBeInTheDocument();
+    expect(screen.getByText('Easy instalments')).toBeInTheDocument();
     expect(screen.getByText('Your Eligibility')).toBeInTheDocument();
     expect(screen.getByText('Crops & land verified')).toBeInTheDocument();
 
@@ -142,13 +142,13 @@ describe('Farmer Mobile UI', () => {
     await renderFarmerPage(<FinancingPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Apply for a Loan')).toBeInTheDocument();
+      expect(screen.getByText('Apply for Financing')).toBeInTheDocument();
     });
 
-    await user.click(screen.getByText('Apply for a Loan'));
+    await user.click(screen.getByText('Apply for Financing'));
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByLabelText(/Financing Purpose/i)).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Loan Purpose/i)).toBeInTheDocument();
     expect(within(dialog).getByLabelText(/Requested Amount/i)).toBeInTheDocument();
     expect(within(dialog).getByLabelText(/Repayment Term/i)).toBeInTheDocument();
   });

@@ -49,14 +49,14 @@ export function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-12">
       {/* Left Botanical Brand Panel */}
-      <div className="hidden flex-col justify-between bg-[#0D2818] p-10 text-white lg:col-span-5 lg:flex">
+      <div className="hidden flex-col justify-between bg-primary-active p-10 text-white lg:col-span-5 lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#10B981] text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-container text-white">
             <Leaf className="h-5 w-5" />
           </div>
           <div>
             <span className="block text-lg font-bold tracking-tight">TraceRoot</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#74917B]">
+            <span className="block text-[11px] font-semibold uppercase tracking-widest text-on-primary-fixed-variant">
               AgriTech & Traceability MVP
             </span>
           </div>
@@ -64,8 +64,8 @@ export function LoginPage() {
 
         <div className="space-y-8">
           <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-xs font-semibold text-[#6FFBBE]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-container/30 bg-primary-container/10 px-3 py-1 text-xs font-semibold text-primary-fixed">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary-container" />
               {lang === 'bn' ? 'বাংলা ও ইংরেজি সাপোর্ট' : 'Preliminary Concept Validation'}
             </span>
             <h2 className="text-3xl font-bold leading-tight tracking-tight">
@@ -73,7 +73,7 @@ export function LoginPage() {
                 ? 'মাটি থেকে ক্রেতা পর্যন্ত স্বচ্ছ কৃষি সাপ্লাই চেইন।'
                 : 'Transparent agricultural supply chains, from soil to buyer.'}
             </h2>
-            <p className="text-sm leading-relaxed text-[#AFCEB6]">
+            <p className="text-sm leading-relaxed text-on-primary-fixed-variant">
               {lang === 'bn'
                 ? 'কৃষকদের জন্য বাংলা মোবাইল অ্যাপ এবং ক্রেতা ও অ্যাডমিনদের জন্য পূর্ণাঙ্গ ড্যাশবোর্ড।'
                 : 'Bangla mobile-first experience for Bangladeshi farmers, plus a full procurement & operations dashboard for buyers and admins.'}
@@ -82,14 +82,14 @@ export function LoginPage() {
 
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-[#133522] p-2 text-[#10B981]">
+              <div className="rounded-lg bg-primary-active p-2 text-primary-container">
                 <Sprout className="h-4 w-4" />
               </div>
               <div>
                 <p className="text-sm font-semibold">
                   {lang === 'bn' ? 'কৃষক মোবাইল অ্যাপ (বাংলা)' : 'Farmer Mobile App (বাংলা)'}
                 </p>
-                <p className="text-xs text-[#AFCEB6]">
+                <p className="text-xs text-on-primary-fixed-variant">
                   {lang === 'bn'
                     ? 'সহজ বাংলায় খামার, ফসল, ফলন ও কৃষি ঋণের হিসাব।'
                     : 'Mobile-first Bangla interface for farms, crops, and financing.'}
@@ -97,14 +97,14 @@ export function LoginPage() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-[#133522] p-2 text-[#10B981]">
+              <div className="rounded-lg bg-primary-active p-2 text-primary-container">
                 <Store className="h-4 w-4" />
               </div>
               <div>
                 <p className="text-sm font-semibold">
                   {lang === 'bn' ? 'কর্পোরেট ক্রেতা বাজার' : 'Corporate Buyer Dashboard'}
                 </p>
-                <p className="text-xs text-[#AFCEB6]">
+                <p className="text-xs text-on-primary-fixed-variant">
                   {lang === 'bn'
                     ? 'জেলা ও ফসল অনুযায়ী সরাসরি ক্রয় অনুরোধ।'
                     : 'Discover available produce by district, crop, and harvest window.'}
@@ -112,14 +112,14 @@ export function LoginPage() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-[#133522] p-2 text-[#10B981]">
+              <div className="rounded-lg bg-primary-active p-2 text-primary-container">
                 <QrCode className="h-4 w-4" />
               </div>
               <div>
                 <p className="text-sm font-semibold">
                   {lang === 'bn' ? 'QR কোড ফসল ট্র্যাকিং' : 'QR Batch Provenance'}
                 </p>
-                <p className="text-xs text-[#AFCEB6]">
+                <p className="text-xs text-on-primary-fixed-variant">
                   {lang === 'bn'
                     ? 'প্রতিটি ব্যাচের উৎপত্তি ও মান যাচাইয়ের পাবলিক QR।'
                     : 'Publicly verifiable batch origin, quality grade, and activity trail.'}
@@ -129,39 +129,39 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#1B432B] pt-5 text-xs text-[#74917B]">
+        <div className="flex items-center justify-between border-t border-info pt-5 text-xs text-on-primary-fixed-variant">
           <span>Zero-Backend SPA · LocalStorage Persistence</span>
-          <span className="inline-flex items-center gap-1 text-[#AFCEB6]">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" /> Demo Ready
+          <span className="inline-flex items-center gap-1 text-on-primary-fixed-variant">
+            <CheckCircle2 className="h-3.5 w-3.5 text-primary-container" /> Demo Ready
           </span>
         </div>
       </div>
 
       {/* Right Auth Panel */}
-      <div className="flex flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-8 lg:col-span-7">
+      <div className="flex flex-col justify-center bg-surface px-4 py-12 sm:px-8 lg:col-span-7">
         <div className="mx-auto w-full max-w-md space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 lg:hidden">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D2818] text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-active text-white">
                 <Leaf className="h-4 w-4" />
               </div>
-              <span className="font-bold text-[#0B1C30]">TraceRoot</span>
+              <span className="font-bold text-on-surface">TraceRoot</span>
             </div>
             <button
               type="button"
               onClick={toggleLang}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E7E5E0] bg-white px-3 py-1 text-xs font-semibold text-[#0D2818] hover:bg-stone-50"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-container-lowest px-3 py-1 text-xs font-semibold text-primary-active hover:bg-surface-container-low"
             >
-              <Languages className="h-3.5 w-3.5 text-[#10B981]" />
+              <Languages className="h-3.5 w-3.5 text-primary-container" />
               {lang === 'bn' ? 'English' : 'বাংলা'}
             </button>
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
+            <h1 className="text-2xl font-bold tracking-tight text-on-surface">
               {t('signInTitle')}
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">{t('signInSubtitle')}</p>
+            <p className="mt-1 text-sm text-on-surface-variant">{t('signInSubtitle')}</p>
           </div>
 
           <Card>
@@ -190,8 +190,8 @@ export function LoginPage() {
                 </Button>
               </form>
 
-              <div className="border-t border-[#E7E5E0] pt-4">
-                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="border-t border-border pt-4">
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                   {t('quickDemo')} (<span className="font-tabular">{DEMO_PASSWORD}</span>)
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -224,9 +224,9 @@ export function LoginPage() {
             </CardBody>
           </Card>
 
-          <p className="text-center text-sm text-[#64748B]">
+          <p className="text-center text-sm text-on-surface-variant">
             {t('newToTraceRoot')}{' '}
-            <Link to="/register" className="font-semibold text-[#0D2818] hover:underline">
+            <Link to="/register" className="font-semibold text-primary-active hover:underline">
               {t('createAccountLink')}
             </Link>
           </p>

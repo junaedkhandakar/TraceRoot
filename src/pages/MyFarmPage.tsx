@@ -5,10 +5,7 @@ import {
   Plus,
   Sprout,
   Tractor,
-  Wheat,
   Landmark,
-  Loader2,
-  Navigation,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -18,7 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Modal } from '@/components/ui/Modal';
-import { MobileCard, Pill } from '@/components/ui/MobileCard';
+import { MobileCard, Pill, VoiceButton } from '@/components/ui/MobileCard';
 import { EmptyState, LoadingSpinner } from '@/components/ui/EmptyState';
 import { Farm } from '@/types/domain';
 import { formatNumber } from '@/utils/format';
@@ -61,7 +58,7 @@ export function MyFarmPage() {
   }, [db, primaryFarmer]);
 
   if (!db || !user) {
-    return <LoadingSpinner label="Loading farm records..." />;
+    return <LoadingSpinner label={t('loading')} />;
   }
 
   if (!primaryFarmer) {
@@ -70,7 +67,7 @@ export function MyFarmPage() {
         <MobileCard>
           <EmptyState
             title={t('noFarmProfileYet')}
-            description="Register your farmer profile to start adding land parcels and crops."
+            description={t('noFarmProfileDescription')}
           />
         </MobileCard>
       </div>
@@ -102,63 +99,61 @@ export function MyFarmPage() {
         coordinates: coordinates || undefined,
       });
       await refreshDb();
-      showToast(`Farm "${farmName}" added.`);
+      showToast(t('farmAdded'));
       setFarmModalOpen(false);
       setFarmName('');
       setFarmLocation('');
       setFarmDistrict('');
       setCoordinates('');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to register farm.', 'error');
+      showToast(err instanceof Error ? err.message : t('farmAddFailed'), 'error');
     }
   };
 
   return (
     <div className="flex flex-col gap-4">
       {/* Profile card */}
-      <MobileCard className="relative overflow-hidden bg-[#2E7D32] p-5 text-[#CBFFC2]">
-        <div className="absolute -top-6 -right-6 h-32 w-32 rounded-full bg-[#A3F69C]/15" />
+      <MobileCard className="relative overflow-hidden bg-primary p-5 text-on-primary-container">
+        <div
+          className="absolute -top-6 -right-6 h-32 w-32 rounded-full bg-primary-fixed/15"
+          aria-hidden="true"
+        />
         <div className="relative flex items-center gap-4">
           <div className="relative shrink-0">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#EFF4FF] text-2xl font-bold text-[#121C2A] shadow-md">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-surface-container-lowest text-2xl font-bold text-on-surface shadow-raised">
               {primaryFarmer.fullName.slice(0, 2).toUpperCase()}
             </div>
             {isVerified && (
-              <span className="absolute right-0 bottom-0 flex h-6 w-6 items-center justify-center rounded-full bg-[#A3F69C] text-[#002204] shadow-sm">
-                <BadgeCheck className="h-4 w-4" />
+              <span className="absolute right-0 bottom-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary-fixed text-on-primary-fixed shadow-raised">
+                <BadgeCheck className="h-4 w-4" aria-label={t('verified')} />
               </span>
             )}
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="truncate text-2xl leading-8 font-semibold tracking-[-0.01em] text-[#CBFFC2]">
+              <h2 className="truncate text-2xl leading-8 font-semibold tracking-[-0.01em] text-on-primary-container">
                 {primaryFarmer.fullName}
               </h2>
-              <button
-                type="button"
-                aria-label={t('listen')}
-                onClick={() =>
+              <VoiceButton
+                label={`${t('myFarm')} ${t('listen')}`}
+                onRead={() =>
                   readOut(
                     'profile',
                     `${primaryFarmer.fullName}, ${primaryFarmer.district}, ${primaryFarmer.village}`,
                   )
                 }
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#A3F69C] text-[#002204] shadow-sm transition-transform active:scale-95"
-              >
-                {readingId === 'profile' ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Tractor className="h-5 w-5" />
-                )}
-              </button>
+                reading={readingId === 'profile'}
+                tone="light"
+                size="md"
+              />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CBFFC2]/15 px-3 py-1 text-xs font-semibold text-[#CBFFC2]">
-                <BadgeCheck className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-on-primary-container/15 px-3 py-1 text-xs font-semibold text-on-primary-container">
+                <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {isVerified ? t('verifiedBadge') : t('pendingBadge')}
               </span>
-              <span className="rounded-full bg-[#CBFFC2]/15 px-3 py-1 text-xs font-semibold text-[#CBFFC2]">
+              <span className="rounded-full bg-on-primary-container/15 px-3 py-1 text-xs font-semibold text-on-primary-container">
                 {primaryFarmer.phone}
               </span>
             </div>
@@ -169,75 +164,63 @@ export function MyFarmPage() {
       {/* Land area card */}
       <MobileCard className="flex items-center justify-between gap-4 p-5">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#A3F69C] text-[#002204]">
-            <Landmark className="h-7 w-7" />
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-on-primary-fixed">
+            <Landmark className="h-7 w-7" aria-hidden="true" />
           </div>
           <div className="flex min-w-0 flex-col">
-            <span className="text-xs leading-4 font-medium text-[#40493D]">
+            <span className="text-xs leading-4 font-medium text-on-surface-variant">
               {t('parcelCount')}
             </span>
-            <span className="font-tabular truncate text-xl leading-7 font-semibold text-[#121C2A]">
+            <span className="font-tabular truncate text-xl leading-7 font-semibold text-on-surface">
               {formatNumber(totalAcres)} {t('acres')}
             </span>
           </div>
         </div>
-        <button
-          type="button"
-          aria-label={`${t('parcelCount')} ${t('listen')}`}
-          onClick={() =>
+        <VoiceButton
+          label={`${t('parcelCount')} ${t('listen')}`}
+          onRead={() =>
             readOut('land', `${t('parcelCount')} ${formatNumber(totalAcres)} ${t('acres')}`)
           }
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EFF4FF] text-[#0D631B] transition-transform active:scale-95"
-        >
-          {readingId === 'land' ? (
-            <Loader2 className="h-6 w-6 animate-spin" />
-          ) : (
-            <Wheat className="h-6 w-6" />
-          )}
-        </button>
+          reading={readingId === 'land'}
+          tone="light"
+        />
       </MobileCard>
 
       {/* Location card */}
       <MobileCard className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#FFDBCE] text-[#2B160F]">
-              <MapPin className="h-7 w-7" />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-secondary-fixed text-on-secondary-fixed">
+              <MapPin className="h-7 w-7" aria-hidden="true" />
             </div>
             <div className="flex min-w-0 flex-col">
-              <span className="text-xs leading-4 font-medium text-[#40493D]">
+              <span className="text-xs leading-4 font-medium text-on-surface-variant">
                 {t('location')}
               </span>
-              <span className="truncate text-xl leading-7 font-semibold text-[#121C2A]">
+              <span className="truncate text-xl leading-7 font-semibold text-on-surface">
                 {primaryFarmer.district}, {primaryFarmer.village}
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label={`${t('location')} ${t('listen')}`}
-            onClick={() =>
+          <VoiceButton
+            label={`${t('location')} ${t('listen')}`}
+            onRead={() =>
               readOut(
                 'location',
                 `${t('location')} ${primaryFarmer.district}, ${primaryFarmer.village}`,
               )
             }
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EFF4FF] text-[#0D631B] transition-transform active:scale-95"
-          >
-            {readingId === 'location' ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            ) : (
-              <Navigation className="h-6 w-6" />
-            )}
-          </button>
+            reading={readingId === 'location'}
+            tone="light"
+          />
         </div>
 
         {myFarms.map((farm) => (
           <div
             key={farm.id}
-            className="flex h-24 items-center justify-center rounded-xl bg-[#E6EEFF] bg-cover bg-center text-center"
+            className="flex h-24 items-center justify-center rounded-xl bg-surface-container bg-cover bg-center text-center"
           >
-            <div className="rounded-lg bg-[#121C2A]/70 px-3 py-1.5 text-xs font-semibold text-white">
+            <div className="rounded-lg bg-on-surface/70 px-3 py-1.5 text-xs font-semibold text-white">
               {farm.name} · {farm.location}
             </div>
           </div>
@@ -248,45 +231,39 @@ export function MyFarmPage() {
       <MobileCard className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFDCC3] text-[#2F1500]">
-              <Sprout className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-tertiary-fixed text-on-tertiary-fixed">
+              <Sprout className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="truncate text-lg leading-6 font-semibold text-[#121C2A]">
+            <h3 className="truncate text-lg leading-6 font-semibold text-on-surface">
               {t('registeredCrops')} ({myCrops.length})
             </h3>
           </div>
-          <button
-            type="button"
-            aria-label={`${t('registeredCrops')} ${t('listen')}`}
-            onClick={() =>
+          <VoiceButton
+            label={`${t('registeredCrops')} ${t('listen')}`}
+            onRead={() =>
               readOut(
                 'crops',
                 `${t('registeredCrops')}: ${myCrops.map((c) => c.cropName).join(', ') || '—'}`,
               )
             }
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EFF4FF] text-[#0D631B] transition-transform active:scale-95"
-          >
-            {readingId === 'crops' ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            ) : (
-              <Wheat className="h-6 w-6" />
-            )}
-          </button>
+            reading={readingId === 'crops'}
+            tone="light"
+          />
         </div>
 
         {myCrops.length === 0 ? (
-          <p className="text-sm text-[#40493D]">{t('noCropsYet')}</p>
+          <p className="text-sm text-on-surface-variant">{t('noCropsYet')}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {myCrops.map((crop) => (
               <div
                 key={crop.id}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl bg-[#EFF4FF] p-4 text-center"
+                className="flex flex-col items-center justify-center gap-2 rounded-xl bg-surface-container-low p-4 text-center"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#A3F69C] text-[#002204] shadow-sm">
-                  <Sprout className="h-7 w-7" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-fixed text-on-primary-fixed shadow-raised">
+                  <Sprout className="h-7 w-7" aria-hidden="true" />
                 </div>
-                <span className="text-lg leading-6 font-semibold text-[#121C2A]">
+                <span className="text-lg leading-6 font-semibold text-on-surface">
                   {crop.cropName}
                 </span>
                 <Pill tone="secondary">{crop.variety}</Pill>
@@ -299,7 +276,7 @@ export function MyFarmPage() {
       {/* Land parcels */}
       <MobileCard className="flex flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-lg leading-6 font-semibold text-[#121C2A]">
+          <h3 className="text-lg leading-6 font-semibold text-on-surface">
             {t('registeredFarms')} ({myFarms.length})
           </h3>
           <Button
@@ -308,33 +285,32 @@ export function MyFarmPage() {
               setFarmDistrict(primaryFarmer.district);
               setFarmModalOpen(true);
             }}
-            className="min-h-[44px] rounded-full px-4"
           >
-            <Plus className="h-4 w-4" /> {t('addFarm')}
+            <Plus className="h-4 w-4" aria-hidden="true" /> {t('addFarm')}
           </Button>
         </div>
 
         {myFarms.length === 0 ? (
-          <p className="text-sm text-[#40493D]">{t('noFarmsYet')}</p>
+          <p className="text-sm text-on-surface-variant">{t('noFarmsYet')}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {myFarms.map((farm) => (
               <li
                 key={farm.id}
-                className="flex items-center justify-between gap-3 rounded-xl bg-[#EFF4FF] px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low px-4 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <Tractor className="h-5 w-5 shrink-0 text-[#0D631B]" />
+                  <Tractor className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                   <div className="min-w-0">
-                    <span className="block truncate font-semibold text-[#121C2A]">
+                    <span className="block truncate font-semibold text-on-surface">
                       {farm.name}
                     </span>
-                    <span className="block truncate text-xs text-[#40493D]">
+                    <span className="block truncate text-xs text-on-surface-variant">
                       {farm.location} · {farm.soilType} · {farm.irrigationType}
                     </span>
                   </div>
                 </div>
-                <span className="font-tabular shrink-0 text-sm font-semibold text-[#121C2A]">
+                <span className="font-tabular shrink-0 text-sm font-semibold text-on-surface">
                   {formatNumber(farm.sizeAcres)} ac
                 </span>
               </li>
@@ -343,25 +319,29 @@ export function MyFarmPage() {
         )}
       </MobileCard>
 
-      <Modal open={farmModalOpen} onClose={() => setFarmModalOpen(false)} title="Register Farm Parcel">
+      <Modal
+        open={farmModalOpen}
+        onClose={() => setFarmModalOpen(false)}
+        title={t('registerFarmParcel')}
+      >
         <form onSubmit={handleCreateFarm} className="space-y-4">
           <Input
-            label="Farm / Plot Name"
+            label={t('farmNameLabel')}
             required
             value={farmName}
             onChange={(e) => setFarmName(e.target.value)}
-            placeholder="e.g., East Canal Plot"
+            placeholder={t('farmNamePlaceholder')}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
-              label="Location"
+              label={t('farmLocationLabel')}
               required
               value={farmLocation}
               onChange={(e) => setFarmLocation(e.target.value)}
-              placeholder="Union / Area"
+              placeholder={t('farmLocationPlaceholder')}
             />
             <Input
-              label="District"
+              label={t('districtLabel')}
               required
               value={farmDistrict}
               onChange={(e) => setFarmDistrict(e.target.value)}
@@ -369,7 +349,7 @@ export function MyFarmPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
-              label="Land Size (Acres)"
+              label={t('landSizeLabel')}
               type="number"
               step="0.1"
               min="0.1"
@@ -378,7 +358,7 @@ export function MyFarmPage() {
               onChange={(e) => setSizeAcres(e.target.value)}
             />
             <Input
-              label="Soil Type"
+              label={t('soilTypeLabel')}
               required
               value={soilType}
               onChange={(e) => setSoilType(e.target.value)}
@@ -386,39 +366,39 @@ export function MyFarmPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Select
-              label="Irrigation"
+              label={t('irrigationLabel')}
               value={irrigationType}
               onChange={(e) => setIrrigationType(e.target.value as Farm['irrigationType'])}
               options={[
-                { value: 'Tube-well', label: 'Tube-well' },
-                { value: 'Canal', label: 'Canal' },
-                { value: 'Drip', label: 'Drip' },
-                { value: 'Rain-fed', label: 'Rain-fed' },
-                { value: 'Mixed', label: 'Mixed' },
+                { value: 'Tube-well', label: t('irrigationTubeWell') },
+                { value: 'Canal', label: t('irrigationCanal') },
+                { value: 'Drip', label: t('irrigationDrip') },
+                { value: 'Rain-fed', label: t('irrigationRainFed') },
+                { value: 'Mixed', label: t('irrigationMixed') },
               ]}
             />
             <Select
-              label="Ownership"
+              label={t('ownershipLabel')}
               value={ownershipType}
               onChange={(e) => setOwnershipType(e.target.value as Farm['ownershipType'])}
               options={[
-                { value: 'Owned', label: 'Owned' },
-                { value: 'Leased', label: 'Leased' },
-                { value: 'Shared', label: 'Shared' },
+                { value: 'Owned', label: t('ownershipOwned') },
+                { value: 'Leased', label: t('ownershipLeased') },
+                { value: 'Shared', label: t('ownershipShared') },
               ]}
             />
           </div>
           <Input
-            label="GPS Coordinates (Optional)"
+            label={t('gpsCoordinatesLabel')}
             value={coordinates}
             onChange={(e) => setCoordinates(e.target.value)}
-            placeholder="e.g., 24.6712, 89.4190"
+            placeholder={t('gpsCoordinatesPlaceholder')}
           />
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setFarmModalOpen(false)}>
-              Cancel
+              {t('cancel')}
             </Button>
-            <Button type="submit">Add Farm</Button>
+            <Button type="submit">{t('addFarm')}</Button>
           </div>
         </form>
       </Modal>

@@ -1,25 +1,28 @@
 import React from 'react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'tertiary';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'tertiary' | 'accent';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /** Stretch to the container width. Use for full-width mobile CTAs. */
+  block?: boolean;
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#2E7D32] text-white hover:bg-[#388E3C] active:bg-[#1B6D24] shadow-[0_1px_2px_rgba(31,41,55,0.12)]',
-  secondary:
-    'bg-[#0D631B] text-white hover:bg-[#1B6D24] active:bg-[#0D631B] shadow-[0_1px_2px_rgba(31,41,55,0.12)]',
+    'bg-primary-container text-white hover:bg-primary-container-hover active:bg-primary shadow-inset',
+  secondary: 'bg-primary text-white hover:bg-primary-hover active:bg-primary-active shadow-inset',
   tertiary:
-    'bg-[#844500] text-white hover:bg-[#A75A00] active:bg-[#844500] shadow-[0_1px_2px_rgba(31,41,55,0.12)]',
+    'bg-tertiary text-white hover:bg-tertiary-container active:bg-tertiary shadow-inset',
   outline:
-    'border border-[rgba(31,41,55,0.20)] bg-white text-[#121C2A] hover:bg-[#EFF4FF] hover:border-[#2E7D32]',
-  danger: 'bg-[#DC2626] text-white hover:bg-[#B91C1C]',
-  ghost: 'text-[#0D631B] hover:bg-[#E8F5E9] active:bg-[#D8EFD9]',
+    'border border-border-strong bg-surface-container-lowest text-on-surface hover:bg-surface-container-low hover:border-primary-container',
+  danger: 'bg-danger text-white hover:opacity-90 active:opacity-80',
+  ghost: 'text-primary hover:bg-success-container active:bg-success-container',
+  accent:
+    'bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim active:bg-tertiary-fixed',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -33,6 +36,7 @@ export function Button({
   size = 'md',
   loading = false,
   disabled,
+  block = false,
   className = '',
   children,
   ...props
@@ -40,7 +44,7 @@ export function Button({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${block ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {loading && (

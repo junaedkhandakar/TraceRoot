@@ -32,25 +32,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-[0_8px_24px_rgba(31,41,55,0.12)] ${
+            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-float ${
               toast.type === 'success'
-                ? 'border-[rgba(46,125,50,0.25)] bg-[#E8F5E9] text-[#1B432B]'
-                : 'border-[rgba(220,38,38,0.25)] bg-[#FEE2E2] text-[#93000A]'
+                ? 'border-success/25 bg-success-container text-on-success-container'
+                : 'border-danger/25 bg-danger-container text-on-danger-container'
             }`}
           >
             {toast.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2E7D32]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
             ) : (
-              <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626]" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
             )}
             <span className="flex-1">{toast.message}</span>
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-              className="text-[#40493D] hover:text-[#121C2A]"
+              className="touch-target flex items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low"
               aria-label="Dismiss notification"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         ))}

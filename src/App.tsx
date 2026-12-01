@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,16 +9,51 @@ import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { FarmersPage } from '@/pages/FarmersPage';
-import { MyFarmPage } from '@/pages/MyFarmPage';
-import { CropsPage } from '@/pages/CropsPage';
-import { SellPage } from '@/pages/SellPage';
-import { MarketplacePage } from '@/pages/MarketplacePage';
-import { TraceabilityPage } from '@/pages/TraceabilityPage';
-import { PublicTracePage } from '@/pages/PublicTracePage';
-import { FinancingPage } from '@/pages/FinancingPage';
-import { HelpPage } from '@/pages/HelpPage';
+
+// Route-level code splitting keeps the first paint small. A farmer on a
+// low-end Android handset should not download the admin console.
+const DashboardPage = lazy(() =>
+  import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const FarmersPage = lazy(() =>
+  import('@/pages/FarmersPage').then((m) => ({ default: m.FarmersPage })),
+);
+const MyFarmPage = lazy(() =>
+  import('@/pages/MyFarmPage').then((m) => ({ default: m.MyFarmPage })),
+);
+const CropsPage = lazy(() =>
+  import('@/pages/CropsPage').then((m) => ({ default: m.CropsPage })),
+);
+const SellPage = lazy(() =>
+  import('@/pages/SellPage').then((m) => ({ default: m.SellPage })),
+);
+const MarketplacePage = lazy(() =>
+  import('@/pages/MarketplacePage').then((m) => ({ default: m.MarketplacePage })),
+);
+const TraceabilityPage = lazy(() =>
+  import('@/pages/TraceabilityPage').then((m) => ({ default: m.TraceabilityPage })),
+);
+const PublicTracePage = lazy(() =>
+  import('@/pages/PublicTracePage').then((m) => ({ default: m.PublicTracePage })),
+);
+const FinancingPage = lazy(() =>
+  import('@/pages/FinancingPage').then((m) => ({ default: m.FinancingPage })),
+);
+const HelpPage = lazy(() =>
+  import('@/pages/HelpPage').then((m) => ({ default: m.HelpPage })),
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-surface" role="status">
+      <span
+        className="h-8 w-8 animate-spin rounded-full border-2 border-primary-container border-t-transparent"
+        aria-hidden="true"
+      />
+      <span className="sr-only">Loading</span>
+    </div>
+  );
+}
 
 function WithShell({ children }: { children: React.ReactNode }) {
   return <AppShell>{children}</AppShell>;
@@ -47,7 +82,8 @@ export function App() {
         <AuthProvider>
           <LanguageProvider>
             <BrowserRouter>
-              <Routes>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/trace/:batchId" element={<PublicTracePage />} />
@@ -130,7 +166,8 @@ export function App() {
 
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
+                </Routes>
+              </Suspense>
             </BrowserRouter>
           </LanguageProvider>
         </AuthProvider>

@@ -1,14 +1,15 @@
 import React from 'react';
 
-type BadgeVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'demo';
+type BadgeVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'demo' | 'active';
 
 const badgeStyles: Record<BadgeVariant, string> = {
-  neutral: 'bg-[#EFF4FF] text-[#40493D] border-[rgba(31,41,55,0.12)]',
-  success: 'bg-[#E8F5E9] text-[#2E7D32] border-[rgba(46,125,50,0.25)]',
-  warning: 'bg-[#FEF3C7] text-[#D97706] border-[rgba(217,119,6,0.28)]',
-  danger: 'bg-[#FEE2E2] text-[#DC2626] border-[rgba(220,38,38,0.25)]',
-  info: 'bg-[#E6EEFF] text-[#1B432B] border-[rgba(31,67,43,0.18)]',
-  demo: 'bg-[#FED7CA] text-[#795C51] border-[rgba(117,88,77,0.22)]',
+  neutral: 'bg-surface-container-low text-on-surface-variant border-border-strong',
+  success: 'bg-success-container text-on-success-container border-success/25',
+  warning: 'bg-warning-container text-on-warning-container border-warning/30',
+  danger: 'bg-danger-container text-on-danger-container border-danger/25',
+  info: 'bg-info-container text-info border-info/20',
+  demo: 'bg-secondary-container text-on-secondary-container border-secondary/25',
+  active: 'bg-primary-fixed text-on-primary-fixed border-primary-fixed-dim',
 };
 
 export function Badge({
@@ -33,7 +34,7 @@ export function DemoBadge({ show = true }: { show?: boolean }) {
   if (!show) return null;
   return (
     <Badge variant="demo">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#A75A00]" />
+      <span className="h-1.5 w-1.5 rounded-full bg-tertiary-container" />
       Demo Data
     </Badge>
   );

@@ -3,8 +3,10 @@ import { Volume2, Loader2 } from 'lucide-react';
 
 /**
  * Mobile primitives shared by the farmer app screens (crops, farm, sell, financing).
- * Mirrors the "Verdant Ledger" reference: rounded-xl surface cards, 3-up stat
- * tiles and inline voice-read buttons.
+ *
+ * Shape language follows the Verdant Ledger spec: `rounded-2xl` for content
+ * cards, `rounded-xl` for compact controls, `rounded-full` reserved for
+ * status chips and circular icon buttons.
  */
 
 export function MobileCard({
@@ -16,7 +18,7 @@ export function MobileCard({
 }) {
   return (
     <section
-      className={`rounded-xl bg-[#FFFFFF] shadow-[0_4px_16px_rgba(31,41,55,0.06)] ${className}`}
+      className={`overflow-hidden rounded-2xl border border-border bg-surface-container-lowest shadow-raised ${className}`}
     >
       {children}
     </section>
@@ -38,14 +40,17 @@ export function MobileCardHeader({
     <div className="flex items-center justify-between gap-3 p-4 pb-3">
       <div className="flex min-w-0 items-center gap-3">
         {icon && (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#A3F69C] text-[#002204]">
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-on-primary-fixed"
+            aria-hidden="true"
+          >
             {icon}
           </div>
         )}
         <div className="min-w-0">
-          <h2 className="truncate text-lg leading-6 font-semibold text-[#121C2A]">{title}</h2>
+          <h2 className="truncate text-lg leading-6 font-semibold text-on-surface">{title}</h2>
           {subtitle && (
-            <p className="truncate text-sm leading-5 text-[#40493D]">{subtitle}</p>
+            <p className="truncate text-sm leading-5 text-on-surface-variant">{subtitle}</p>
           )}
         </div>
       </div>
@@ -56,7 +61,7 @@ export function MobileCardHeader({
 
 /**
  * Round voice-read button. Pressing it flips to a "speaking" state for the
- * duration of the simulated read-out.
+ * duration of the read-out.
  */
 export function VoiceButton({
   label,
@@ -82,8 +87,8 @@ export function VoiceButton({
 
   const toneClass =
     tone === 'filled'
-      ? 'bg-[#2E7D32] text-white'
-      : 'bg-[#EFF4FF] text-[#0D631B]';
+      ? 'bg-primary-container text-white'
+      : 'bg-surface-container-low text-primary';
 
   return (
     <button
@@ -94,9 +99,9 @@ export function VoiceButton({
       className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 ${toneClass}`}
     >
       {reading ? (
-        <Loader2 className={`${iconClass} animate-spin`} />
+        <Loader2 className={`${iconClass} animate-spin`} aria-hidden="true" />
       ) : (
-        <Volume2 className={iconClass} />
+        <Volume2 className={iconClass} aria-hidden="true" />
       )}
     </button>
   );
@@ -114,16 +119,15 @@ export function StatTile({
   value: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EFF4FF] p-3 text-center">
+    <div className="flex flex-col items-center gap-1 rounded-xl bg-surface-container-low p-3 text-center">
       <div
         className={`flex h-10 w-10 items-center justify-center rounded-full ${iconClass}`}
+        aria-hidden="true"
       >
         {icon}
       </div>
-      <span className="text-[11px] leading-4 font-medium text-[#40493D]">{label}</span>
-      <span className="font-tabular text-sm leading-5 font-semibold text-[#121C2A]">
-        {value}
-      </span>
+      <span className="text-[11px] leading-4 font-medium text-on-surface-variant">{label}</span>
+      <span className="font-tabular text-sm leading-5 font-semibold text-on-surface">{value}</span>
     </div>
   );
 }
@@ -133,18 +137,36 @@ export function StepMarker({
   index,
   children,
   action,
+  state = 'active',
 }: {
   index: number;
   children: React.ReactNode;
   action?: React.ReactNode;
+  state?: 'active' | 'done' | 'upcoming';
 }) {
+  const markerClass =
+    state === 'done'
+      ? 'bg-primary-fixed text-on-primary-fixed'
+      : state === 'upcoming'
+        ? 'bg-surface-container text-on-surface-muted'
+        : 'bg-primary text-white';
+
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0D631B] text-sm font-semibold text-white">
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${markerClass}`}
+          aria-hidden="true"
+        >
           {index}
         </span>
-        <h2 className="truncate text-lg leading-6 font-semibold text-[#121C2A]">{children}</h2>
+        <h2
+          className={`truncate text-lg leading-6 font-semibold ${
+            state === 'upcoming' ? 'text-on-surface-muted' : 'text-on-surface'
+          }`}
+        >
+          {children}
+        </h2>
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -158,14 +180,17 @@ export function Pill({
   className = '',
 }: {
   children: React.ReactNode;
-  tone?: 'primary' | 'secondary' | 'tertiary' | 'neutral';
+  tone?: 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'success' | 'warning' | 'danger';
   className?: string;
 }) {
   const toneClass = {
-    primary: 'bg-[#A3F69C] text-[#002204]',
-    secondary: 'bg-[#FED7CA] text-[#2B160F]',
-    tertiary: 'bg-[#FFDCC3] text-[#2F1500]',
-    neutral: 'bg-[#EFF4FF] text-[#40493D]',
+    primary: 'bg-primary-fixed text-on-primary-fixed',
+    secondary: 'bg-secondary-fixed text-on-secondary-fixed',
+    tertiary: 'bg-tertiary-fixed text-on-tertiary-fixed',
+    neutral: 'bg-surface-container text-on-surface-variant',
+    success: 'bg-success-container text-on-success-container',
+    warning: 'bg-warning-container text-on-warning-container',
+    danger: 'bg-danger-container text-on-danger-container',
   }[tone];
 
   return (

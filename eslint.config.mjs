@@ -5,7 +5,8 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'node_modules', 'coverage'],
+    // `.claude/skills` holds vendored CommonJS tooling, not app source.
+    ignores: ['dist', 'node_modules', 'coverage', '.claude', '_stitch_ref', 'scripts'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

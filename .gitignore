@@ -26,3 +26,6 @@ Thumbs.db
 
 # Design reference exports (Stitch screenshots + generated HTML)
 _stitch_ref/
+
+# Vendored agent tooling (skills are installed locally, not versioned)
+.claude/

@@ -42,27 +42,27 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col justify-center bg-surface px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="flex justify-end">
           <button
             type="button"
             onClick={toggleLang}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E5E0] bg-white px-3 py-1 text-xs font-semibold text-[#0D2818] hover:bg-stone-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-container-lowest px-3 py-1 text-xs font-semibold text-primary-active hover:bg-surface-container-low"
           >
-            <Languages className="h-3.5 w-3.5 text-[#10B981]" />
+            <Languages className="h-3.5 w-3.5 text-primary-container" />
             {lang === 'bn' ? 'English' : 'বাংলা'}
           </button>
         </div>
 
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#0D2818] text-white shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-active text-white shadow-sm">
             <Leaf className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#0B1C30]">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-on-surface">
             {t('registerTitle')}
           </h1>
-          <p className="mt-1 text-sm text-[#64748B]">{t('registerSubtitle')}</p>
+          <p className="mt-1 text-sm text-on-surface-variant">{t('registerSubtitle')}</p>
         </div>
 
         <Card>
@@ -121,9 +121,9 @@ export function RegisterPage() {
           </CardBody>
         </Card>
 
-        <p className="text-center text-sm text-[#64748B]">
+        <p className="text-center text-sm text-on-surface-variant">
           {t('alreadyHaveAccount')}{' '}
-          <Link to="/login" className="font-semibold text-[#0D2818] hover:underline">
+          <Link to="/login" className="font-semibold text-primary-active hover:underline">
             {t('signInLink')}
           </Link>
         </p>

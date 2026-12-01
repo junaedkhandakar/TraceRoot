@@ -69,7 +69,7 @@ export function SellPage() {
   }, [db]);
 
   if (!db || !user) {
-    return <LoadingSpinner label="Loading marketplace..." />;
+    return <LoadingSpinner label={t('loadingMarketplace')} />;
   }
 
   const selectedCrop = myCrops.find((c) => c.id === selectedCropId);
@@ -101,13 +101,13 @@ export function SellPage() {
   const handleAccept = async (inquiryId: string) => {
     await updateInquiryStatus(inquiryId, 'accepted', 'Accepted by producer.');
     await refreshDb();
-    showToast('Inquiry accepted.');
+    showToast(t('inquiryAccepted'));
   };
 
   const handleDecline = async (inquiryId: string) => {
     await updateInquiryStatus(inquiryId, 'declined', 'Declined at this time.');
     await refreshDb();
-    showToast('Inquiry declined.');
+    showToast(t('inquiryDeclined'));
   };
 
   const basePrice = selectedCrop?.pricePerKgUsd ?? 1.25;
@@ -122,7 +122,7 @@ export function SellPage() {
       company: buyers[1]?.companyName ?? 'Airtel Agri Cooperative',
       price: basePrice * 0.95,
       tone: 'secondary' as const,
-      badge: 'Cash',
+      badge: t('cashOnDelivery'),
     },
   ];
 
@@ -139,8 +139,8 @@ export function SellPage() {
 
         {myCrops.length === 0 ? (
           <EmptyState
-            title="No produce available to sell"
-            description="Register a crop with available quantity to list it for corporate buyers."
+            title={t('noProduceToSell')}
+            description={t('noProduceToSellDescription')}
           />
         ) : (
           <div className="grid grid-cols-3 gap-2">
@@ -154,28 +154,29 @@ export function SellPage() {
                     setSelectedCropId(crop.id);
                     setQuantityMan(1);
                   }}
-                  className={`relative flex flex-col items-center rounded-xl p-3 text-center transition-transform active:scale-95 ${
+                  aria-pressed={isSelected}
+                  className={`relative flex flex-col items-center rounded-xl border p-3 text-center transition-transform active:scale-95 ${
                     isSelected
-                      ? 'bg-[#A3F69C]/40 shadow-[0_0_0_3px_#0D631B]'
-                      : 'bg-[#FFFFFF] shadow-[0_1px_3px_rgba(31,41,55,0.10)]'
+                      ? 'border-primary bg-success-container shadow-raised'
+                      : 'border-border bg-surface-container-lowest shadow-raised'
                   }`}
                 >
-                  <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-lg bg-[#E6EEFF] text-[#0D631B]">
-                    <Package className="h-7 w-7" />
+                  <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-lg bg-info-container text-primary">
+                    <Package className="h-7 w-7" aria-hidden="true" />
                   </div>
                   <span
                     className={`text-lg leading-6 font-semibold ${
-                      isSelected ? 'text-[#002204]' : 'text-[#121C2A]'
+                      isSelected ? 'text-on-surface' : 'text-on-surface'
                     }`}
                   >
                     {crop.cropName}
                   </span>
-                  <span className="font-tabular text-xs text-[#40493D]">
+                  <span className="font-tabular text-xs text-on-surface-variant">
                     {formatNumber(crop.availableForSaleKg / KG_PER_MAN)} m
                   </span>
                   {isSelected && (
-                    <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#0D631B] text-white shadow-sm">
-                      <CheckCircle2 className="h-4 w-4" />
+                    <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white">
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     </span>
                   )}
                 </button>
@@ -188,38 +189,46 @@ export function SellPage() {
       {/* Step 2 — quantity */}
       <section className="flex flex-col gap-3">
         <StepMarker index={2}>{t('writeQuantity')}</StepMarker>
-        <div className="flex items-center justify-between gap-4 rounded-xl bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(31,41,55,0.10)]">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface-container-lowest p-4 shadow-raised">
           <button
             type="button"
             aria-label={t('decrease')}
+            title={t('decrease')}
             disabled={quantityMan <= 1}
             onClick={() => setQuantityMan((q) => Math.max(1, q - 1))}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#E6EEFF] text-[#121C2A] shadow-sm transition-transform active:scale-95 disabled:opacity-40"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-info-container text-on-surface transition-transform active:scale-95 disabled:opacity-40"
           >
-            <Minus className="h-7 w-7" />
+            <Minus className="h-7 w-7" aria-hidden="true" />
           </button>
           <div className="flex min-w-0 flex-col items-center justify-center">
-            <span className="font-tabular text-2xl leading-8 font-semibold text-[#0D631B]">
+            <span className="font-tabular text-2xl leading-8 font-semibold text-primary">
               {quantityMan} {t('unitMan')}
             </span>
-            <span className="text-xs leading-4 font-medium text-[#40493D]">
-              {t('totalWeight')} · {formatNumber(quantityKg)} {t('unitKg')}
+            <span className="text-xs leading-4 font-medium text-on-surface-variant">
+              <span>{t('totalWeight')}</span>
+            </span>
+            <span className="font-tabular text-xs leading-4 text-on-surface-variant">
+              {formatNumber(quantityKg)} {t('unitKg')}
             </span>
           </div>
           <button
             type="button"
             aria-label={t('increase')}
+            title={t('increase')}
             onClick={() => setQuantityMan((q) => q + 1)}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#0D631B] text-white shadow-sm transition-transform active:scale-95"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-transform active:scale-95"
           >
-            <Plus className="h-7 w-7" />
+            <Plus className="h-7 w-7" aria-hidden="true" />
           </button>
         </div>
       </section>
 
       {/* Step 3 — buyer & price */}
       <section className="flex flex-col gap-3">
-        <StepMarker index={3} action={<span className="text-sm font-semibold text-[#0D631B]">{t('bestPrice')}</span>}>
+        <StepMarker
+          index={3}
+          action={<span className="text-sm font-semibold text-primary">{t('bestPrice')}</span>}
+        >
           {t('buyerAndPrice')}
         </StepMarker>
 
@@ -232,20 +241,23 @@ export function SellPage() {
                 <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-                      offer.tone === 'primary' ? 'bg-[#A3F69C]' : 'bg-[#FED7CA]'
+                      offer.tone === 'primary'
+                        ? 'bg-primary-fixed text-on-primary-fixed'
+                        : 'bg-secondary-fixed text-on-secondary-fixed'
                     }`}
+                    aria-hidden="true"
                   >
                     {offer.tone === 'primary' ? (
-                      <Store className="h-6 w-6 text-[#002204]" />
+                      <Store className="h-6 w-6" />
                     ) : (
-                      <Truck className="h-6 w-6 text-[#2B160F]" />
+                      <Truck className="h-6 w-6" />
                     )}
                   </div>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-lg leading-6 font-semibold text-[#121C2A]">
+                    <span className="truncate text-lg leading-6 font-semibold text-on-surface">
                       {offer.company}
                     </span>
-                    <span className="font-tabular text-sm leading-5 text-[#40493D]">
+                    <span className="font-tabular text-sm leading-5 text-on-surface-variant">
                       {formatCurrency(offer.price)}/{t('unitKg')}
                     </span>
                   </div>
@@ -255,9 +267,11 @@ export function SellPage() {
                 </Pill>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg bg-[#EFF4FF] px-4 py-3">
-                <span className="text-sm font-medium text-[#40493D]">{t('totalEarnings')}</span>
-                <span className="font-tabular text-lg leading-6 font-semibold text-[#0D631B]">
+              <div className="flex items-center justify-between rounded-lg bg-surface-container-low px-4 py-3">
+                <span className="text-sm font-medium text-on-surface-variant">
+                  {t('totalEarnings')}
+                </span>
+                <span className="font-tabular text-lg leading-6 font-semibold text-primary">
                   {formatCurrency(total)}
                 </span>
               </div>
@@ -269,7 +283,7 @@ export function SellPage() {
                   setSellingCrop(crop);
                 }}
               >
-                <ShoppingCart className="h-4 w-4" /> {t('sellProduce')}
+                <ShoppingCart className="h-4 w-4" aria-hidden="true" /> {t('sellProduce')}
               </Button>
             </MobileCard>
           );
@@ -277,28 +291,28 @@ export function SellPage() {
       </section>
 
       {/* Ongoing orders */}
-      <section className="rounded-xl bg-[#FFDCC3]/70 p-4 shadow-[0_1px_3px_rgba(31,41,55,0.10)]">
+      <section className="rounded-xl border border-tertiary-fixed-dim bg-tertiary-fixed p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-[#2F1500]" />
-            <span className="text-base leading-6 font-semibold text-[#2F1500]">
+            <Clock className="h-5 w-5 text-on-tertiary-fixed" aria-hidden="true" />
+            <span className="text-base leading-6 font-semibold text-on-tertiary-fixed">
               {t('ongoingOrders')}
             </span>
           </div>
-          <Pill tone="neutral">{t('activeCropsCount')}</Pill>
+          <Pill tone="neutral">{myInquiries.length}</Pill>
         </div>
 
         {myInquiries.length === 0 ? (
-          <p className="text-sm text-[#2F1500]">{t('negotiationNote')}</p>
+          <p className="text-sm text-on-tertiary-fixed">{t('negotiationNote')}</p>
         ) : (
           <div className="flex flex-col gap-2">
             {myInquiries.map((inq) => (
               <div
                 key={inq.id}
-                className="flex flex-col gap-2 rounded-xl bg-[#FFFFFF]/90 p-3"
+                className="flex flex-col gap-2 rounded-xl bg-surface-container-lowest p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold text-[#121C2A]">{inq.cropName}</span>
+                  <span className="truncate font-semibold text-on-surface">{inq.cropName}</span>
                   <Pill
                     tone={
                       inq.status === 'accepted' || inq.status === 'fulfilled'
@@ -311,29 +325,31 @@ export function SellPage() {
                     {toTitleLabel(inq.status)}
                   </Pill>
                 </div>
-                <p className="font-tabular text-xs text-[#40493D]">
+                <p className="font-tabular text-xs text-on-surface-variant">
                   {inq.buyerCompany} · {formatNumber(inq.requestedQuantityKg)} {t('unitKg')}
                   {inq.offeredPricePerKgUsd
                     ? ` · ${formatCurrency(inq.offeredPricePerKgUsd)}/${t('unitKg')}`
                     : ''}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="flex items-center gap-2 rounded-lg bg-[#EFF4FF] px-3 py-2">
-                    <Truck className="h-4 w-4 shrink-0 text-[#0D631B]" />
+                  <div className="flex items-center gap-2 rounded-lg bg-surface-container-low px-3 py-2">
+                    <Truck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-[11px] leading-4 text-[#40493D]">
+                      <span className="text-[11px] leading-4 text-on-surface-variant">
                         {t('collection')}
                       </span>
-                      <span className="truncate text-sm leading-4 font-semibold text-[#121C2A]">
+                      <span className="truncate text-sm leading-4 font-semibold text-on-surface">
                         {inq.deliveryLocation}
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 rounded-lg bg-[#EFF4FF] px-3 py-2">
-                    <CreditCard className="h-4 w-4 shrink-0 text-[#844500]" />
+                  <div className="flex items-center gap-2 rounded-lg bg-surface-container-low px-3 py-2">
+                    <CreditCard className="h-4 w-4 shrink-0 text-tertiary" aria-hidden="true" />
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-[11px] leading-4 text-[#40493D]">{t('payment')}</span>
-                      <span className="truncate text-sm leading-4 font-semibold text-[#121C2A]">
+                      <span className="text-[11px] leading-4 text-on-surface-variant">
+                        {t('payment')}
+                      </span>
+                      <span className="truncate text-sm leading-4 font-semibold text-on-surface">
                         {inq.status === 'accepted' || inq.status === 'fulfilled'
                           ? t('verifiedBadge')
                           : t('awaitingPayment')}
@@ -344,10 +360,10 @@ export function SellPage() {
                 {inq.status === 'pending' && (
                   <div className="flex gap-2">
                     <Button size="sm" variant="secondary" onClick={() => handleAccept(inq.id)}>
-                      <CheckCircle2 className="h-3.5 w-3.5" /> {t('accept')}
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('accept')}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => handleDecline(inq.id)}>
-                      <XCircle className="h-3.5 w-3.5" /> {t('decline')}
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> {t('decline')}
                     </Button>
                   </div>
                 )}
@@ -375,7 +391,7 @@ export function SellPage() {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
-              label="Offered Price (USD/kg)"
+              label={t('offeredPriceLabel')}
               type="number"
               step="0.01"
               min="0"
@@ -384,7 +400,7 @@ export function SellPage() {
               placeholder={String(selectedCrop?.pricePerKgUsd ?? 1.25)}
             />
             <Input
-              label="Preferred Delivery Date"
+              label={t('deliveryDateLabel')}
               type="date"
               required
               value={deliveryDate}
@@ -392,27 +408,27 @@ export function SellPage() {
             />
           </div>
           <Input
-            label="Delivery Location"
+            label={t('deliveryLocationLabel')}
             required
             value={deliveryLocation}
             onChange={(e) => setDeliveryLocation(e.target.value)}
-            placeholder="e.g., Dhaka Central Warehouse"
+            placeholder={t('deliveryLocationPlaceholder')}
           />
           <Textarea
-            label="Quality & Packaging Notes"
+            label={t('qualityNotesLabel')}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Mention moisture level, packaging or grading requirements..."
+            placeholder={t('qualityNotesPlaceholder')}
           />
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setSellingCrop(null)}>
-              Cancel
+              {t('cancel')}
             </Button>
             <Button type="submit">
               {confirmed === sellingCrop?.id ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <ShoppingCart className="h-4 w-4" />
+                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
               )}
               {t('sellProduce')}
             </Button>
