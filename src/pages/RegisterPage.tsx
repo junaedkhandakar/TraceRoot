@@ -1,0 +1,121 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Leaf } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Alert } from '@/components/ui/Alert';
+import { Card, CardBody } from '@/components/ui/Card';
+import { UserRole } from '@/types/domain';
+
+export function RegisterPage() {
+  const { register } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<UserRole>('farmer');
+  const [organization, setOrganization] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      await register({ name, email, password, role, organization });
+      showToast('Account created! Welcome to TraceRoot.');
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to register.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col justify-center bg-stone-100 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-md space-y-6">
+        <div className="text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-800 text-white shadow-sm">
+            <Leaf className="h-6 w-6" />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900">
+            Create a TraceRoot Account
+          </h1>
+          <p className="mt-1 text-sm text-stone-600">
+            Join as a farmer, corporate buyer, or platform administrator
+          </p>
+        </div>
+
+        <Card>
+          <CardBody>
+            {error && (
+              <div className="mb-4">
+                <Alert variant="error">{error}</Alert>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Input
+                label="Full Name"
+                required
+                placeholder="e.g., Hasan Mahmud"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <Input
+                label="Email Address"
+                type="email"
+                required
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <Select
+                label="Account Role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as UserRole)}
+                options={[
+                  { value: 'farmer', label: 'Farmer / Producer' },
+                  { value: 'buyer', label: 'Corporate Buyer' },
+                  { value: 'admin', label: 'Platform Administrator' },
+                ]}
+              />
+              <Input
+                label="Organization / Farm Group (Optional)"
+                placeholder="e.g., Padma Agro Co-op or Bengal Foods"
+                value={organization}
+                onChange={(e) => setOrganization(e.target.value)}
+              />
+              <Input
+                label="Password"
+                type="password"
+                required
+                hint="Minimum 8 characters"
+                placeholder="Create a strong password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <Button type="submit" className="w-full" loading={submitting}>
+                Create Account
+              </Button>
+            </form>
+          </CardBody>
+        </Card>
+
+        <p className="text-center text-sm text-stone-600">
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-emerald-800 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
