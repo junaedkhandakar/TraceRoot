@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, CheckCircle2, XCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createFinancingApplication, reviewFinancingApplication } from '@/services/dataService';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -17,6 +18,7 @@ import { formatCurrency, formatDate, toTitleLabel } from '@/utils/format';
 
 export function FinancingPage() {
   const { user, db, refreshDb } = useAuth();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [applyModalOpen, setApplyModalOpen] = useState(false);
@@ -66,22 +68,19 @@ export function FinancingPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-            Financing Applications
+            {t('financingTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Submit seasonal input financing requests and track administrative review status.
-          </p>
+          <p className="text-sm text-[#64748B]">{t('financingSub')}</p>
         </div>
         {user.role === 'farmer' && (
           <Button onClick={() => setApplyModalOpen(true)}>
-            <Plus className="h-4 w-4" /> New Financing Request
+            <Plus className="h-4 w-4" /> {t('newFinancingBtn')}
           </Button>
         )}
       </div>
 
-      <Alert variant="warning" title="Preliminary MVP Workflow Notice">
-        TraceRoot does not issue loans or process bank transfers in this MVP. This module
-        demonstrates the application intake and administrative review workflow.
+      <Alert variant="warning" title={t('financingNoticeTitle')}>
+        {t('financingNotice')}
       </Alert>
 
       {visibleApps.length === 0 ? (
@@ -145,7 +144,7 @@ export function FinancingPage() {
                           showToast('Application approved.');
                         }}
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {t('approve')}
                       </Button>
                       <Button
                         size="sm"
@@ -161,7 +160,7 @@ export function FinancingPage() {
                           showToast('Application marked as rejected.');
                         }}
                       >
-                        <XCircle className="h-3.5 w-3.5" /> Reject
+                        <XCircle className="h-3.5 w-3.5" /> {t('reject')}
                       </Button>
                     </div>
                   )}

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Leaf } from 'lucide-react';
+import { Leaf, Languages } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -12,6 +13,7 @@ import { UserRole } from '@/types/domain';
 
 export function RegisterPage() {
   const { register } = useAuth();
+  const { lang, setLang, toggleLang, t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -29,7 +31,8 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       await register({ name, email, password, role, organization });
-      showToast('Account created! Welcome to TraceRoot.');
+      if (role === 'farmer') setLang('bn');
+      showToast(lang === 'bn' ? 'অ্যাকাউন্ট তৈরি হয়েছে!' : 'Account created! Welcome to TraceRoot.');
       navigate('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to register.');
@@ -41,16 +44,25 @@ export function RegisterPage() {
   return (
     <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md space-y-6">
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E5E0] bg-white px-3 py-1 text-xs font-semibold text-[#0D2818] hover:bg-stone-50"
+          >
+            <Languages className="h-3.5 w-3.5 text-[#10B981]" />
+            {lang === 'bn' ? 'English' : 'বাংলা'}
+          </button>
+        </div>
+
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#0D2818] text-white shadow-sm">
             <Leaf className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#0B1C30]">
-            Create a TraceRoot Account
+            {t('registerTitle')}
           </h1>
-          <p className="mt-1 text-sm text-[#64748B]">
-            Join as a farmer, corporate buyer, or platform administrator
-          </p>
+          <p className="mt-1 text-sm text-[#64748B]">{t('registerSubtitle')}</p>
         </div>
 
         <Card>
@@ -63,14 +75,14 @@ export function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
-                label="Full Name"
+                label={t('fullNameLabel')}
                 required
-                placeholder="e.g., Hasan Mahmud"
+                placeholder={lang === 'bn' ? 'যেমন: হাসান মাহমুদ' : 'e.g., Hasan Mahmud'}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
               <Input
-                label="Email Address"
+                label={t('emailLabel')}
                 type="email"
                 required
                 placeholder="you@example.com"
@@ -78,41 +90,41 @@ export function RegisterPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <Select
-                label="Account Role"
+                label={t('roleLabel')}
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
                 options={[
-                  { value: 'farmer', label: 'Farmer / Producer' },
-                  { value: 'buyer', label: 'Corporate Buyer' },
-                  { value: 'admin', label: 'Platform Administrator' },
+                  { value: 'farmer', label: `${t('role_farmer')} (Farmer)` },
+                  { value: 'buyer', label: `${t('role_buyer')} (Corporate Buyer)` },
+                  { value: 'admin', label: `${t('role_admin')} (Admin)` },
                 ]}
               />
               <Input
-                label="Organization / Farm Group (Optional)"
-                placeholder="e.g., Padma Agro Co-op or Bengal Foods"
+                label={t('orgLabel')}
+                placeholder="e.g., Padma Agro Co-op"
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
               />
               <Input
-                label="Password"
+                label={t('passwordLabel')}
                 type="password"
                 required
-                hint="Minimum 8 characters"
-                placeholder="Create a strong password"
+                hint={lang === 'bn' ? 'কমপক্ষে ৮ অক্ষর' : 'Minimum 8 characters'}
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <Button type="submit" className="w-full" size="lg" loading={submitting}>
-                Create Account
+                {t('createAccountBtn')}
               </Button>
             </form>
           </CardBody>
         </Card>
 
         <p className="text-center text-sm text-[#64748B]">
-          Already have an account?{' '}
+          {t('alreadyHaveAccount')}{' '}
           <Link to="/login" className="font-semibold text-[#0D2818] hover:underline">
-            Sign in
+            {t('signInLink')}
           </Link>
         </p>
       </div>

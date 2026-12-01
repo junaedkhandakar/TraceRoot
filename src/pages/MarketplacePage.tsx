@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Send, CheckCircle, XCircle, Building2, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createInquiry, updateInquiryStatus, upsertBuyerProfile } from '@/services/dataService';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -16,6 +17,7 @@ import { formatCurrency, formatDate, formatNumber, toTitleLabel } from '@/utils/
 
 export function MarketplacePage() {
   const { user, db, refreshDb } = useAuth();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [search, setSearch] = useState('');
@@ -113,11 +115,9 @@ export function MarketplacePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-            Corporate Buyer Marketplace
+            {t('marketTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Discover verified farm supply and manage B2B procurement inquiries.
-          </p>
+          <p className="text-sm text-[#64748B]">{t('marketSub')}</p>
         </div>
         {user.role === 'buyer' && (
           <Button
@@ -241,7 +241,7 @@ export function MarketplacePage() {
 
       <Card>
         <CardHeader
-          title="Procurement Inquiries"
+          title={t('inquiriesTitle')}
           subtitle="Track buyer requests and producer acceptance status"
         />
         <CardBody>
@@ -305,7 +305,7 @@ export function MarketplacePage() {
                             showToast('Inquiry accepted.');
                           }}
                         >
-                          <CheckCircle className="h-3.5 w-3.5" /> Accept
+                          <CheckCircle className="h-3.5 w-3.5" /> {t('accept')}
                         </Button>
                         <Button
                           size="sm"
@@ -320,7 +320,7 @@ export function MarketplacePage() {
                             showToast('Inquiry declined.');
                           }}
                         >
-                          <XCircle className="h-3.5 w-3.5" /> Decline
+                          <XCircle className="h-3.5 w-3.5" /> {t('decline')}
                         </Button>
                       </div>
                     )}

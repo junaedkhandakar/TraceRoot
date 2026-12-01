@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, MapPin, CheckCircle2, Phone, Tractor } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createFarm, createFarmer, updateFarmer } from '@/services/dataService';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -15,6 +16,7 @@ import { formatNumber, toTitleLabel } from '@/utils/format';
 
 export function FarmersPage() {
   const { user, db, refreshDb } = useAuth();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [search, setSearch] = useState('');
@@ -137,19 +139,17 @@ export function FarmersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-            Farmers & Farms Registry
+            {t('farmersTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Verified grower profiles, surveyed land parcels, and regional cultivation capacity.
-          </p>
+          <p className="text-sm text-[#64748B]">{t('farmersSub')}</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="font-tabular hidden rounded-lg border border-[#E7E5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#424843] sm:inline-block">
-            {filteredFarmers.length} Farmers · {formatNumber(totalShownAcres)} Acres
+            {filteredFarmers.length} · {formatNumber(totalShownAcres)} {t('acres')}
           </span>
           {user.role === 'admin' && (
             <Button onClick={() => setFarmerModalOpen(true)}>
-              <Plus className="h-4 w-4" /> Register Farmer
+              <Plus className="h-4 w-4" /> {t('registerFarmer')}
             </Button>
           )}
         </div>
@@ -161,7 +161,7 @@ export function FarmersPage() {
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
-              placeholder="Search name, village, or crop..."
+              placeholder={t('searchFarmersPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-lg border border-[#E7E5E0] bg-white py-2 pr-3 pl-9 text-sm text-[#0B1C30] placeholder:text-[#64748B]/60 focus:border-[#0D2818] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20"
@@ -172,7 +172,7 @@ export function FarmersPage() {
             value={districtFilter}
             onChange={(e) => setDistrictFilter(e.target.value)}
             options={[
-              { value: 'all', label: 'All Districts' },
+              { value: 'all', label: t('allDistricts') },
               ...districts.map((d) => ({ value: d, label: d })),
             ]}
           />
@@ -181,10 +181,10 @@ export function FarmersPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             options={[
-              { value: 'all', label: 'All Verification Statuses' },
-              { value: 'verified', label: 'Verified' },
-              { value: 'pending', label: 'Pending' },
-              { value: 'suspended', label: 'Suspended' },
+              { value: 'all', label: t('allStatuses') },
+              { value: 'verified', label: t('verified') },
+              { value: 'pending', label: t('pending') },
+              { value: 'suspended', label: t('suspended') },
             ]}
           />
         </CardBody>
@@ -260,7 +260,7 @@ export function FarmersPage() {
                   <div className="space-y-2 border-t border-[#E7E5E0]/80 pt-3">
                     <div className="flex items-center justify-between">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                        Registered Farm Parcels ({farmerFarms.length})
+                        {t('registeredFarms')} ({farmerFarms.length})
                       </p>
                       <Button
                         size="sm"
@@ -270,12 +270,12 @@ export function FarmersPage() {
                           setFarmDistrict(farmer.district);
                         }}
                       >
-                        <Plus className="h-3.5 w-3.5" /> Add Farm
+                        <Plus className="h-3.5 w-3.5" /> {t('addFarm')}
                       </Button>
                     </div>
 
                     {farmerFarms.length === 0 ? (
-                      <p className="text-xs text-[#64748B]">No farms registered yet.</p>
+                      <p className="text-xs text-[#64748B]">{t('noFarmsYet')}</p>
                     ) : (
                       <div className="space-y-1.5">
                         {farmerFarms.map((farm) => (

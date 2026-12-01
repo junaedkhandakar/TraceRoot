@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Sprout, ClipboardList, CheckSquare } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createActivity, createCrop, updateCrop } from '@/services/dataService';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -16,6 +17,7 @@ import { formatCurrency, formatDate, formatNumber, toTitleLabel } from '@/utils/
 
 export function CropsPage() {
   const { user, db, refreshDb } = useAuth();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [statusFilter, setStatusFilter] = useState('all');
@@ -157,14 +159,12 @@ export function CropsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-            Crops & Agricultural Activities
+            {t('cropsTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Track crop lifecycle stages, cultivation inputs, and recorded harvest yields.
-          </p>
+          <p className="text-sm text-[#64748B]">{t('cropsSub')}</p>
         </div>
         <Button onClick={() => setCropModalOpen(true)} disabled={availableFarms.length === 0}>
-          <Plus className="h-4 w-4" /> Register Crop
+          <Plus className="h-4 w-4" /> {t('addCrop')}
         </Button>
       </div>
 
@@ -172,16 +172,16 @@ export function CropsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardBody>
-            <p className="text-xs font-semibold text-[#64748B]">Cultivated Crop Area</p>
+            <p className="text-xs font-semibold text-[#64748B]">{t('cultivatedArea')}</p>
             <p className="font-tabular mt-1.5 text-3xl font-bold text-[#0B1C30]">
               {formatNumber(totalAcres)}{' '}
-              <span className="text-sm font-semibold text-[#64748B]">ac</span>
+              <span className="text-sm font-semibold text-[#64748B]">{t('acres')}</span>
             </p>
           </CardBody>
         </Card>
         <Card>
           <CardBody>
-            <p className="text-xs font-semibold text-[#64748B]">Estimated Total Yield</p>
+            <p className="text-xs font-semibold text-[#64748B]">{t('estYield')}</p>
             <p className="font-tabular mt-1.5 text-3xl font-bold text-[#0B1C30]">
               {formatNumber(totalEstYield)}{' '}
               <span className="text-sm font-semibold text-[#64748B]">kg</span>
@@ -190,7 +190,7 @@ export function CropsPage() {
         </Card>
         <Card>
           <CardBody>
-            <p className="text-xs font-semibold text-[#64748B]">Recorded Harvest Yield</p>
+            <p className="text-xs font-semibold text-[#64748B]">{t('actualYield')}</p>
             <p className="font-tabular mt-1.5 text-3xl font-bold text-[#047857]">
               {formatNumber(totalActualYield)}{' '}
               <span className="text-sm font-semibold text-[#64748B]">kg</span>
@@ -286,7 +286,7 @@ export function CropsPage() {
                       variant="outline"
                       onClick={() => setActivityCropId(crop.id)}
                     >
-                      <ClipboardList className="h-3.5 w-3.5" /> Log Activity
+                      <ClipboardList className="h-3.5 w-3.5" /> {t('logActivity')}
                     </Button>
                     {crop.status !== 'harvested' && crop.status !== 'sold' && (
                       <Button
@@ -297,7 +297,7 @@ export function CropsPage() {
                           setActualYieldKg(String(crop.estimatedYieldKg));
                         }}
                       >
-                        <CheckSquare className="h-3.5 w-3.5" /> Record Harvest
+                        <CheckSquare className="h-3.5 w-3.5" /> {t('recordHarvest')}
                       </Button>
                     )}
                     <Button
@@ -306,7 +306,7 @@ export function CropsPage() {
                       onClick={() => handleToggleMarket(crop.id, crop.isListedInMarket)}
                     >
                       <Sprout className="h-3.5 w-3.5" />
-                      {crop.isListedInMarket ? 'Unlist from Market' : 'List in Market'}
+                      {crop.isListedInMarket ? t('unlistFromMarket') : t('listInMarket')}
                     </Button>
                     <div className="ml-auto w-36">
                       <Select

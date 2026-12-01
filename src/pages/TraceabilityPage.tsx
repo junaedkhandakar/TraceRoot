@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { Plus, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createBatch, updateBatchQuality } from '@/services/dataService';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -18,6 +19,7 @@ import { formatDate, formatNumber } from '@/utils/format';
 
 export function TraceabilityPage() {
   const { user, db, refreshDb } = useAuth();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [batchModalOpen, setBatchModalOpen] = useState(false);
@@ -81,15 +83,13 @@ export function TraceabilityPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-            QR Produce Traceability
+            {t('traceTitle')}
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Generate unique batch identifiers, scannable QR codes, and recorded quality checks.
-          </p>
+          <p className="text-sm text-[#64748B]">{t('traceSub')}</p>
         </div>
         {(user.role === 'admin' || user.role === 'farmer') && (
           <Button onClick={() => setBatchModalOpen(true)} disabled={eligibleCrops.length === 0}>
-            <Plus className="h-4 w-4" /> Create Produce Batch
+            <Plus className="h-4 w-4" /> {t('createBatch')}
           </Button>
         )}
       </div>
@@ -160,7 +160,7 @@ export function TraceabilityPage() {
                         to={`/trace/${batch.batchCode}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0D2818] hover:bg-[#FAF8F5]"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" /> Public Trace View
+                        <ExternalLink className="h-3.5 w-3.5" /> {t('publicTraceView')}
                       </Link>
                       {user.role === 'admin' && (
                         <Button
@@ -172,7 +172,7 @@ export function TraceabilityPage() {
                             setQualityNotes(batch.qualityNotes ?? '');
                           }}
                         >
-                          <ShieldCheck className="h-3.5 w-3.5" /> Record QA
+                          <ShieldCheck className="h-3.5 w-3.5" /> {t('recordQa')}
                         </Button>
                       )}
                     </div>
