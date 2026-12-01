@@ -1,5 +1,15 @@
 import { Link } from 'react-router-dom';
-import { Users, Sprout, Store, QrCode, Landmark, ArrowRight, MapPin } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import {
+  Users,
+  MapPin,
+  Store,
+  QrCode,
+  ArrowRight,
+  ExternalLink,
+  Plus,
+  TrendingUp,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge, DemoBadge } from '@/components/ui/Badge';
@@ -23,180 +33,220 @@ export function DashboardPage() {
     (i) => i.status === 'pending' || i.status === 'reviewed',
   ).length;
   const totalBatches = db.batches.length;
-  const pendingFinancing = db.financingApplications.filter(
-    (f) => f.status === 'submitted' || f.status === 'under_review',
-  ).length;
 
-  // Crop distribution summary
-  const cropTotals = db.crops.reduce<Record<string, { count: number; acres: number; kg: number }>>(
-    (acc, crop) => {
-      const key = crop.cropName;
-      if (!acc[key]) acc[key] = { count: 0, acres: 0, kg: 0 };
-      acc[key].count += 1;
-      acc[key].acres += crop.areaAcres;
-      acc[key].kg += crop.actualYieldKg ?? crop.estimatedYieldKg;
-      return acc;
-    },
-    {},
-  );
-
-  // District distribution
-  const districtCounts = db.farmers.reduce<Record<string, number>>((acc, f) => {
-    acc[f.district] = (acc[f.district] ?? 0) + 1;
+  const cropTotals = db.crops.reduce<
+    Record<string, { count: number; acres: number; kg: number; revenue: number }>
+  >((acc, crop) => {
+    const key = crop.cropName;
+    if (!acc[key]) acc[key] = { count: 0, acres: 0, kg: 0, revenue: 0 };
+    const yieldKg = crop.actualYieldKg ?? crop.estimatedYieldKg;
+    acc[key].count += 1;
+    acc[key].acres += crop.areaAcres;
+    acc[key].kg += yieldKg;
+    acc[key].revenue += yieldKg * (crop.pricePerKgUsd ?? 0);
     return acc;
   }, {});
 
-  const statCards = [
-    {
-      label: 'Registered Farmers',
-      value: `${totalFarmers}`,
-      sub: `${verifiedFarmers} verified`,
-      icon: Users,
-      to: user.role === 'buyer' ? '/marketplace' : '/farmers',
-      color: 'bg-emerald-50 text-emerald-800',
-    },
-    {
-      label: 'Cultivated Land',
-      value: `${formatNumber(totalAcres)} ac`,
-      sub: `${db.farms.length} registered farms`,
-      icon: MapPin,
-      to: user.role === 'buyer' ? '/marketplace' : '/farmers',
-      color: 'bg-amber-50 text-amber-800',
-    },
-    {
-      label: 'Marketable Supply',
-      value: `${formatNumber(marketSupplyKg)} kg`,
-      sub: `${openInquiries} active inquiries`,
-      icon: Store,
-      to: '/marketplace',
-      color: 'bg-sky-50 text-sky-800',
-    },
-    {
-      label: 'Traceable Batches',
-      value: `${totalBatches}`,
-      sub: `${pendingFinancing} financing pending`,
-      icon: QrCode,
-      to: '/traceability',
-      color: 'bg-purple-50 text-purple-800',
-    },
-  ];
+  const maxCropKg = Math.max(1, ...Object.values(cropTotals).map((c) => c.kg));
+  const barColors = ['bg-[#10B981]', 'bg-[#D97706]', 'bg-sky-600', 'bg-emerald-700'];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-stone-900">Welcome, {user.name}</h1>
-          <p className="text-sm text-stone-600">
-            Overview of agricultural records, buyer connectivity, and batch traceability.
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/25 bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#10B981]" />
+              Operations Active
+            </span>
+            <DemoBadge />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30] sm:text-3xl">
+            Agricultural Operations Overview
+          </h1>
+          <p className="text-sm text-[#64748B]">
+            Welcome back, {user.name}. Live summary of farm records, marketable supply, and QR
+            batches.
           </p>
         </div>
-        <DemoBadge />
-      </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {statCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link key={card.label} to={card.to} className="group">
-              <Card className="transition-shadow group-hover:shadow-md">
-                <CardBody className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
-                      {card.label}
-                    </p>
-                    <p className="mt-1.5 text-2xl font-bold text-stone-900">{card.value}</p>
-                    <p className="mt-1 text-xs text-stone-500">{card.sub}</p>
-                  </div>
-                  <div className={`rounded-lg p-2.5 ${card.color}`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                </CardBody>
-              </Card>
+        {user.role !== 'buyer' && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/farmers"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0D2818] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1B3E29]"
+            >
+              <Plus className="h-4 w-4" /> Register Farmer
             </Link>
-          );
-        })}
+          </div>
+        )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Crop Production Summary */}
-        <Card>
+      {/* 4 Refined KPI Stat Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Link to={user.role === 'buyer' ? '/marketplace' : '/farmers'} className="group">
+          <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
+            <CardBody className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#64748B]">Registered Farmers</span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981]/10 text-[#047857]">
+                  <Users className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-tabular text-3xl font-bold text-[#0B1C30]">
+                  {totalFarmers}
+                </span>
+                <Badge variant="success">{verifiedFarmers} Verified</Badge>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#64748B]">
+                <span>Across {Object.keys(db.farmers.reduce((a, f) => ({ ...a, [f.district]: 1 }), {})).length} districts</span>
+                <TrendingUp className="h-3.5 w-3.5 text-[#10B981]" />
+              </div>
+            </CardBody>
+          </Card>
+        </Link>
+
+        <Link to={user.role === 'buyer' ? '/marketplace' : '/farmers'} className="group">
+          <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
+            <CardBody className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#64748B]">Cultivated Land</span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 text-sky-700">
+                  <MapPin className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-tabular text-3xl font-bold text-[#0B1C30]">
+                  {formatNumber(totalAcres)}
+                </span>
+                <span className="text-sm font-semibold text-[#64748B]">acres</span>
+              </div>
+              <p className="text-xs text-[#64748B]">Across {db.farms.length} surveyed farm parcels</p>
+            </CardBody>
+          </Card>
+        </Link>
+
+        <Link to="/marketplace" className="group">
+          <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
+            <CardBody className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#64748B]">Marketable Supply</span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D97706]/10 text-[#B45309]">
+                  <Store className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-tabular text-3xl font-bold text-[#0B1C30]">
+                  {formatNumber(marketSupplyKg)}
+                </span>
+                <span className="text-sm font-semibold text-[#64748B]">kg</span>
+              </div>
+              <p className="text-xs text-[#64748B]">{openInquiries} active buyer inquiries</p>
+            </CardBody>
+          </Card>
+        </Link>
+
+        <Link to="/traceability" className="group">
+          <Card className="relative overflow-hidden transition-shadow group-hover:shadow-md">
+            <CardBody className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#64748B]">Traceable Batches</span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0D2818]/10 text-[#0D2818]">
+                  <QrCode className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-tabular text-3xl font-bold text-[#0B1C30]">
+                  {totalBatches}
+                </span>
+                <Badge variant="neutral">QR Ready</Badge>
+              </div>
+              <p className="text-xs text-[#64748B]">
+                {db.financingApplications.length} financing applications tracked
+              </p>
+            </CardBody>
+          </Card>
+        </Link>
+      </div>
+
+      {/* Middle 2-Column Breakdown */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left: Crop Production Breakdown */}
+        <Card className="lg:col-span-7">
           <CardHeader
-            title="Crop Production Summary"
-            subtitle="Recorded acreage and estimated/actual yield across registered farms"
+            title="Crop Production Breakdown"
+            subtitle="Recorded acreage, yield volume, and indicative crop value"
             action={
               user.role !== 'buyer' ? (
                 <Link
                   to="/crops"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] hover:underline"
                 >
                   Manage Crops <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               ) : undefined
             }
           />
-          <CardBody className="space-y-3">
-            {Object.entries(cropTotals).map(([cropName, stats]) => (
-              <div
-                key={cropName}
-                className="flex items-center justify-between rounded-lg border border-stone-100 bg-stone-50 px-3.5 py-2.5"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Sprout className="h-4 w-4 text-emerald-700" />
-                  <div>
-                    <p className="text-sm font-semibold text-stone-900">{cropName}</p>
-                    <p className="text-xs text-stone-500">
-                      {stats.count} plot{stats.count > 1 ? 's' : ''} · {formatNumber(stats.acres)}{' '}
-                      acres
-                    </p>
+          <CardBody className="space-y-5">
+            {Object.entries(cropTotals).map(([cropName, stats], idx) => {
+              const pct = Math.max(6, Math.round((stats.kg / maxCropKg) * 100));
+              const barColor = barColors[idx % barColors.length];
+              return (
+                <div key={cropName} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-semibold text-[#0B1C30]">{cropName}</span>
+                    <div className="font-tabular flex items-center gap-4 text-xs">
+                      <span className="text-[#64748B]">{formatNumber(stats.acres)} ac</span>
+                      <span className="font-semibold text-[#0B1C30]">
+                        {formatNumber(stats.kg)} kg
+                      </span>
+                      {stats.revenue > 0 && (
+                        <span className="font-semibold text-[#047857]">
+                          {formatCurrency(stats.revenue)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#FAF8F5]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
                 </div>
-                <span className="text-sm font-semibold text-stone-800">
-                  {formatNumber(stats.kg)} kg
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </CardBody>
         </Card>
 
-        {/* Regional Distribution & Recent Activity */}
-        <Card>
+        {/* Right: Recent Procurement Inquiries */}
+        <Card className="lg:col-span-5">
           <CardHeader
-            title="District Coverage & Recent Inquiries"
-            subtitle="Geographic footprint and latest buyer-farmer activity"
+            title="Recent Procurement Inquiries"
+            subtitle="Buyer-to-producer supply requests"
             action={
               <Link
                 to="/marketplace"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] hover:underline"
               >
-                View Marketplace <ArrowRight className="h-3.5 w-3.5" />
+                View All <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             }
           />
-          <CardBody className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(districtCounts).map(([district, count]) => (
-                <Badge key={district} variant="neutral">
-                  {district}: {count} farmer{count > 1 ? 's' : ''}
-                </Badge>
-              ))}
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Latest Procurement Inquiries
-              </p>
-              {db.inquiries.slice(0, 3).map((inq) => (
-                <div
-                  key={inq.id}
-                  className="flex items-center justify-between rounded-lg border border-stone-100 px-3.5 py-2.5"
-                >
+          <CardBody className="space-y-3">
+            {db.inquiries.slice(0, 4).map((inq) => (
+              <div
+                key={inq.id}
+                className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3.5 transition-colors hover:bg-stone-100/70"
+              >
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium text-stone-900">
-                      {inq.cropName} — {formatNumber(inq.requestedQuantityKg)} kg
-                    </p>
-                    <p className="text-xs text-stone-500">
-                      {inq.buyerCompany} · Delivery {formatDate(inq.preferredDeliveryDate)}
+                    <p className="text-sm font-semibold text-[#0B1C30]">{inq.buyerCompany}</p>
+                    <p className="text-xs text-[#64748B]">
+                      {inq.cropName} ·{' '}
+                      <span className="font-tabular">{formatNumber(inq.requestedQuantityKg)} kg</span>
                     </p>
                   </div>
                   <Badge
@@ -211,68 +261,90 @@ export function DashboardPage() {
                     {toTitleLabel(inq.status)}
                   </Badge>
                 </div>
-              ))}
-            </div>
+                <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B]">
+                  <span className="font-tabular">
+                    Delivery {formatDate(inq.preferredDeliveryDate)} · {inq.deliveryLocation}
+                  </span>
+                </div>
+              </div>
+            ))}
           </CardBody>
         </Card>
       </div>
 
-      {/* Financing & Traceability Quick Strip */}
+      {/* Bottom Full-Width Table: Traceable Batches */}
       <Card>
         <CardHeader
-          title="Recent Financing & Traceability Activity"
-          subtitle="Preliminary MVP tracking workflows (no live lending or external bank APIs)"
+          title="Traceable Produce Batches"
+          subtitle="Scannable QR batch provenance & recorded quality grades"
+          action={
+            <Link
+              to="/traceability"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#059669]"
+            >
+              <QrCode className="h-3.5 w-3.5" /> Manage Batches
+            </Link>
+          }
         />
-        <CardBody className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
-              <Landmark className="h-3.5 w-3.5" /> Financing Applications
-            </div>
-            {db.financingApplications.slice(0, 2).map((app) => (
-              <div
-                key={app.id}
-                className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-sm"
-              >
-                <div>
-                  <span className="font-medium text-stone-900">{app.farmerName}</span>
-                  <span className="text-stone-500"> · {app.purpose}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-stone-800">
-                    {formatCurrency(app.requestedAmountUsd)}
-                  </span>
-                  <Badge variant={app.status === 'approved' ? 'success' : 'warning'}>
-                    {toTitleLabel(app.status)}
-                  </Badge>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[#E7E5E0] bg-[#FAF8F5] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <th className="px-5 py-3">Batch Code</th>
+                <th className="px-5 py-3">Crop & Variety</th>
+                <th className="px-5 py-3">Producer & District</th>
+                <th className="px-5 py-3">Quantity</th>
+                <th className="px-5 py-3">Quality Grade</th>
+                <th className="px-5 py-3">QR</th>
+                <th className="px-5 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E7E5E0]/70 text-sm">
+              {db.batches.map((batch) => {
+                const farmer = db.farmers.find((f) => f.id === batch.farmerId);
+                const farm = db.farms.find((f) => f.id === batch.farmId);
+                const traceUrl = `${window.location.origin}/trace/${batch.batchCode}`;
 
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
-              <QrCode className="h-3.5 w-3.5" /> Traceable Batches
-            </div>
-            {db.batches.slice(0, 2).map((batch) => (
-              <Link
-                key={batch.id}
-                to={`/trace/${batch.batchCode}`}
-                className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-sm hover:bg-emerald-50/60"
-              >
-                <div>
-                  <span className="font-mono text-xs font-semibold text-emerald-800">
-                    {batch.batchCode}
-                  </span>
-                  <span className="text-stone-600">
-                    {' '}
-                    · {batch.cropName} ({formatNumber(batch.quantityKg)} kg)
-                  </span>
-                </div>
-                <Badge variant="success">{batch.qualityGrade}</Badge>
-              </Link>
-            ))}
-          </div>
-        </CardBody>
+                return (
+                  <tr key={batch.id} className="transition-colors hover:bg-[#FAF8F5]">
+                    <td className="font-tabular px-5 py-3.5 text-xs font-semibold text-[#0D2818]">
+                      {batch.batchCode}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-[#0B1C30]">{batch.cropName}</p>
+                      <p className="text-xs text-[#64748B]">{batch.variety}</p>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-[#0B1C30]">{farmer?.fullName ?? '—'}</p>
+                      <p className="text-xs text-[#64748B]">{farm?.district ?? '—'}</p>
+                    </td>
+                    <td className="font-tabular px-5 py-3.5 font-semibold text-[#0B1C30]">
+                      {formatNumber(batch.quantityKg)} kg
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Badge variant={batch.qualityGrade === 'Unverified' ? 'warning' : 'success'}>
+                        {batch.qualityGrade}
+                      </Badge>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="inline-flex rounded border border-[#E7E5E0] bg-white p-1">
+                        <QRCodeSVG value={traceUrl} size={32} level="L" />
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <Link
+                        to={`/trace/${batch.batchCode}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E0] bg-white px-2.5 py-1 text-xs font-semibold text-[#0D2818] hover:bg-[#FAF8F5]"
+                      >
+                        Inspect <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </Card>
     </div>
   );

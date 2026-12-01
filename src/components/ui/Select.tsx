@@ -15,19 +15,19 @@ export function Select({ label, error, options, id, className = '', ...props }: 
   const selectId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-medium text-stone-700">
+        <label htmlFor={selectId} className="block text-xs font-semibold tracking-wide text-[#0B1C30]">
           {label}
-          {props.required && <span className="ml-0.5 text-red-600">*</span>}
+          {props.required && <span className="ml-0.5 text-[#BA1A1A]">*</span>}
         </label>
       )}
       <select
         id={selectId}
-        className={`block w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 ${
+        className={`block w-full rounded-lg border bg-white px-3 py-2 text-sm text-[#0B1C30] focus:outline-none focus:ring-2 ${
           error
             ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-            : 'border-stone-300 focus:border-emerald-700 focus:ring-emerald-200'
+            : 'border-[#E7E5E0] focus:border-[#0D2818] focus:ring-[#10B981]/20'
         } ${className}`}
         {...props}
       >
@@ -37,7 +37,7 @@ export function Select({ label, error, options, id, className = '', ...props }: 
           </option>
         ))}
       </select>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-[#BA1A1A]">{error}</p>}
     </div>
   );
 }

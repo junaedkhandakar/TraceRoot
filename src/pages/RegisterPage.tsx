@@ -39,22 +39,22 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-stone-100 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-800 text-white shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#0D2818] text-white shadow-sm">
             <Leaf className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#0B1C30]">
             Create a TraceRoot Account
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-[#64748B]">
             Join as a farmer, corporate buyer, or platform administrator
           </p>
         </div>
 
         <Card>
-          <CardBody>
+          <CardBody className="p-6">
             {error && (
               <div className="mb-4">
                 <Alert variant="error">{error}</Alert>
@@ -102,16 +102,16 @@ export function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <Button type="submit" className="w-full" loading={submitting}>
+              <Button type="submit" className="w-full" size="lg" loading={submitting}>
                 Create Account
               </Button>
             </form>
           </CardBody>
         </Card>
 
-        <p className="text-center text-sm text-stone-600">
+        <p className="text-center text-sm text-[#64748B]">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-emerald-800 hover:underline">
+          <Link to="/login" className="font-semibold text-[#0D2818] hover:underline">
             Sign in
           </Link>
         </p>

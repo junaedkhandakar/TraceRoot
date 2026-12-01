@@ -30,21 +30,23 @@ export function Modal({ open, onClose, title, children, maxWidth = 'lg' }: Modal
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D2818]/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className={`w-full ${widthMap[maxWidth]} max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl`}>
-        <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
-          <h2 id="modal-title" className="text-base font-semibold text-stone-900">
+      <div
+        className={`w-full ${widthMap[maxWidth]} max-h-[90vh] overflow-y-auto rounded-xl border border-[#E7E5E0] bg-white shadow-[0_12px_28px_-4px_rgba(13,40,24,0.14)]`}
+      >
+        <div className="flex items-center justify-between border-b border-[#E7E5E0] px-5 py-4">
+          <h2 id="modal-title" className="text-base font-semibold text-[#0B1C30]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
+            className="rounded-lg p-1 text-[#64748B] hover:bg-[#FAF8F5] hover:text-[#0D2818]"
           >
             <X className="h-5 w-5" />
           </button>
