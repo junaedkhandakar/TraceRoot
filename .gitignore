@@ -23,3 +23,6 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Design reference exports (Stitch screenshots + generated HTML)
+_stitch_ref/

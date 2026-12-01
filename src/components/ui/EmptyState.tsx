@@ -11,12 +11,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-stone-50/70 px-6 py-10 text-center">
-      <div className="mb-3 rounded-full bg-emerald-100 p-3 text-emerald-800">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[rgba(31,41,55,0.18)] bg-[#EFF4FF] px-6 py-10 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#CBFFC2] text-[#0D631B]">
         <Sprout className="h-6 w-6" />
       </div>
-      <h4 className="text-sm font-semibold text-stone-900">{title}</h4>
-      <p className="mt-1 max-w-sm text-xs text-stone-500">{description}</p>
+      <h4 className="text-sm font-semibold text-[#121C2A]">{title}</h4>
+      <p className="mt-1 max-w-sm text-xs leading-5 text-[#40493D]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -24,8 +24,8 @@ export function EmptyState({
 
 export function LoadingSpinner({ label = 'Loading...' }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-sm text-stone-500">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" />
+    <div className="flex items-center justify-center gap-2 py-10 text-sm text-[#40493D]">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#2E7D32] border-t-transparent" />
       <span>{label}</span>
     </div>
   );

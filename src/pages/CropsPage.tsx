@@ -1,29 +1,44 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Sprout, ClipboardList, CheckSquare } from 'lucide-react';
+import {
+  Plus,
+  Sprout,
+  ClipboardList,
+  CheckSquare,
+  Wheat,
+  Package,
+  ChevronRight,
+  Loader2,
+  Store,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { createActivity, createCrop, updateCrop } from '@/services/dataService';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
-import { Badge, DemoBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { MobileCard, MobileCardHeader, Pill, StatTile } from '@/components/ui/MobileCard';
 import { EmptyState, LoadingSpinner } from '@/components/ui/EmptyState';
-import { ActivityType, CropStatus } from '@/types/domain';
-import { formatCurrency, formatDate, formatNumber, toTitleLabel } from '@/utils/format';
+import { ActivityType, CropRecord, CropStatus } from '@/types/domain';
+import { formatNumber, toTitleLabel } from '@/utils/format';
 
+const KG_PER_MAN = 37.5;
+
+/**
+ * Mobile-first crop list. Mirrors the TraceRoot "Verdant Ledger" reference:
+ * a hero header row, one card per crop and a 3-up stat tile strip.
+ */
 export function CropsPage() {
   const { user, db, refreshDb } = useAuth();
   const { t } = useLanguage();
   const { showToast } = useToast();
 
-  const [statusFilter, setStatusFilter] = useState('all');
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [activityCropId, setActivityCropId] = useState<string | null>(null);
   const [harvestCropId, setHarvestCropId] = useState<string | null>(null);
+  const [readingTip, setReadingTip] = useState<string | null>(null);
 
   const [farmId, setFarmId] = useState('');
   const [cropName, setCropName] = useState('');
@@ -57,18 +72,31 @@ export function CropsPage() {
     const myFarmerIds = db.farmers.filter((f) => f.userId === user.id).map((f) => f.id);
     return db.crops.filter((crop) => {
       if (user.role === 'farmer' && !myFarmerIds.includes(crop.farmerId)) return false;
-      if (statusFilter !== 'all' && crop.status !== statusFilter) return false;
       return true;
     });
-  }, [db, user, statusFilter]);
+  }, [db, user]);
 
   if (!db || !user) {
     return <LoadingSpinner label="Loading crop records..." />;
   }
 
-  const totalEstYield = visibleCrops.reduce((s, c) => s + c.estimatedYieldKg, 0);
-  const totalActualYield = visibleCrops.reduce((s, c) => s + (c.actualYieldKg ?? 0), 0);
-  const totalAcres = visibleCrops.reduce((s, c) => s + c.areaAcres, 0);
+  const activeCrops = visibleCrops.filter((c) => c.status !== 'sold').length;
+
+  /** Reads a short agronomy tip aloud (simulated voice feedback). */
+  const readTip = (cropId: string, text: string) => {
+    setReadingTip(cropId);
+    showToast(text);
+    window.setTimeout(() => setReadingTip((current) => (current === cropId ? null : current)), 1800);
+  };
+
+  const tipForCrop = (crop: CropRecord): string => {
+    const daysToHarvest = Math.ceil(
+      (new Date(crop.expectedHarvestDate).getTime() - Date.now()) / 86_400_000,
+    );
+    if (daysToHarvest <= 3) return `${t('harvestOn')}: ${t('todayAfternoon')}`;
+    if (daysToHarvest <= 14) return `${t('fertiliserTip')} - ${daysToHarvest} ${t('inDays')}`;
+    return `${t('irrigationTip')} - ${t('todayAfternoon')}`;
+  };
 
   const handleCreateCrop = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,7 +123,7 @@ export function CropsPage() {
       isListedInMarket,
     });
     await refreshDb();
-    showToast(`Crop "${cropName} (${variety})" registered.`);
+    showToast(t('addCropSuccess'));
     setCropModalOpen(false);
     setCropName('');
     setVariety('');
@@ -110,7 +138,7 @@ export function CropsPage() {
   const handleToggleMarket = async (cropId: string, current: boolean) => {
     await updateCrop(cropId, { isListedInMarket: !current });
     await refreshDb();
-    showToast(!current ? 'Listed in buyer marketplace.' : 'Removed from marketplace.');
+    showToast(t('marketToggled'));
   };
 
   const handleAddActivity = async (e: React.FormEvent) => {
@@ -131,7 +159,7 @@ export function CropsPage() {
       recordedBy: user.name,
     });
     await refreshDb();
-    showToast('Agricultural activity logged.');
+    showToast(t('activityLogged'));
     setActivityCropId(null);
     setActivityDesc('');
     setQuantityUsed('');
@@ -149,73 +177,28 @@ export function CropsPage() {
       actualHarvestDate,
     });
     await refreshDb();
-    showToast('Harvest yield recorded.');
+    showToast(t('harvestSaved'));
     setHarvestCropId(null);
     setActualYieldKg('');
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1C30]">
-            {t('cropsTitle')}
-          </h1>
-          <p className="text-sm text-[#64748B]">{t('cropsSub')}</p>
-        </div>
-        <Button onClick={() => setCropModalOpen(true)} disabled={availableFarms.length === 0}>
-          <Plus className="h-4 w-4" /> {t('addCrop')}
-        </Button>
-      </div>
-
-      {/* Productivity Summary */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardBody>
-            <p className="text-xs font-semibold text-[#64748B]">{t('cultivatedArea')}</p>
-            <p className="font-tabular mt-1.5 text-3xl font-bold text-[#0B1C30]">
-              {formatNumber(totalAcres)}{' '}
-              <span className="text-sm font-semibold text-[#64748B]">{t('acres')}</span>
-            </p>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody>
-            <p className="text-xs font-semibold text-[#64748B]">{t('estYield')}</p>
-            <p className="font-tabular mt-1.5 text-3xl font-bold text-[#0B1C30]">
-              {formatNumber(totalEstYield)}{' '}
-              <span className="text-sm font-semibold text-[#64748B]">kg</span>
-            </p>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody>
-            <p className="text-xs font-semibold text-[#64748B]">{t('actualYield')}</p>
-            <p className="font-tabular mt-1.5 text-3xl font-bold text-[#047857]">
-              {formatNumber(totalActualYield)}{' '}
-              <span className="text-sm font-semibold text-[#64748B]">kg</span>
-            </p>
-          </CardBody>
-        </Card>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="w-60">
-          <Select
-            aria-label="Filter crops by status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            options={[
-              { value: 'all', label: 'All Crop Statuses' },
-              { value: 'planned', label: 'Planned' },
-              { value: 'planted', label: 'Planted' },
-              { value: 'growing', label: 'Growing' },
-              { value: 'harvested', label: 'Harvested' },
-              { value: 'sold', label: 'Sold' },
-            ]}
-          />
-        </div>
-      </div>
+    <div className="flex flex-col gap-4">
+      {/* Hero header row */}
+      <MobileCardHeader
+        icon={<Sprout className="h-6 w-6" />}
+        title={t('myCrops')}
+        subtitle={`${activeCrops} ${t('activeCropsCount')}`}
+        action={
+          <Button
+            onClick={() => setCropModalOpen(true)}
+            disabled={availableFarms.length === 0}
+            className="min-h-[44px] shrink-0 rounded-full px-4 text-sm"
+          >
+            <Plus className="h-4 w-4" /> {t('addCrop')}
+          </Button>
+        }
+      />
 
       {visibleCrops.length === 0 ? (
         <EmptyState
@@ -223,64 +206,104 @@ export function CropsPage() {
           description="Register a crop on one of your farms to start tracking cultivation activities."
         />
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {visibleCrops.map((crop) => {
             const farm = db.farms.find((f) => f.id === crop.farmId);
-            const farmer = db.farmers.find((f) => f.id === crop.farmerId);
-            const activities = db.activities.filter((a) => a.cropId === crop.id);
-            const totalCost = activities.reduce((s, a) => s + (a.costUsd ?? 0), 0);
+            const isHarvested = crop.status === 'harvested' || crop.status === 'sold';
+            const tip = tipForCrop(crop);
 
             return (
-              <Card key={crop.id}>
-                <CardHeader
-                  title={`${crop.cropName} — ${crop.variety}`}
-                  subtitle={`${farm?.name ?? 'Farm'} (${farmer?.fullName ?? 'Farmer'}) · Season: ${crop.season}`}
-                  action={
-                    <div className="flex flex-wrap items-center gap-2">
-                      <DemoBadge show={crop.isDemo} />
-                      <Badge
-                        variant={
-                          crop.status === 'harvested' || crop.status === 'sold'
-                            ? 'success'
-                            : 'info'
-                        }
-                      >
-                        {toTitleLabel(crop.status)}
-                      </Badge>
-                    </div>
-                  }
-                />
-                <CardBody className="space-y-4">
-                  <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
-                      <span className="text-[#64748B]">Area & Planting</span>
-                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
-                        {formatNumber(crop.areaAcres)} ac · {formatDate(crop.plantingDate)}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
-                      <span className="text-[#64748B]">Estimated vs Actual Yield</span>
-                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
-                        {formatNumber(crop.estimatedYieldKg)} kg est. /{' '}
-                        {crop.actualYieldKg ? `${formatNumber(crop.actualYieldKg)} kg` : 'Pending'}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
-                      <span className="text-[#64748B]">Market Availability</span>
-                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
-                        {formatNumber(crop.availableForSaleKg)} kg{' '}
-                        {crop.pricePerKgUsd ? `@ ${formatCurrency(crop.pricePerKgUsd)}/kg` : ''}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-[#E7E5E0]/70 bg-[#FAF8F5] p-3">
-                      <span className="text-[#64748B]">Recorded Input Costs</span>
-                      <p className="font-tabular mt-1 font-semibold text-[#0B1C30]">
-                        {formatCurrency(totalCost)} ({activities.length} logs)
-                      </p>
-                    </div>
+              <MobileCard key={crop.id} className="overflow-hidden">
+                {/* Crop banner */}
+                <div className="relative bg-[#E6EEFF] px-4 py-5">
+                  <div className="absolute top-3 right-3">
+                    <Pill tone="primary">
+                      <span className="h-2 w-2 rounded-full bg-[#0D631B]" />
+                      {isHarvested ? toTitleLabel(crop.status) : t('activeCropsCount')}
+                    </Pill>
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-1 pr-24">
+                    <h2 className="truncate text-2xl leading-8 font-semibold tracking-[-0.01em] text-[#121C2A]">
+                      {crop.cropName}
+                    </h2>
+                    <span className="text-sm leading-5 text-[#40493D]">
+                      {crop.variety} · {crop.season}
+                    </span>
+                    <span className="mt-1 w-fit rounded-lg bg-[#121C2A]/70 px-2 py-1 text-xs font-semibold text-white">
+                      {t('landParcel')}: {formatNumber(crop.areaAcres)} {t('acres')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-4 p-4">
+                  {/* 3-up stat tiles */}
+                  <div className="grid grid-cols-3 gap-2">
+                    <StatTile
+                      icon={<Sprout className="h-5 w-5" />}
+                      iconClass="bg-[#A3F69C]/60 text-[#002204]"
+                      label={t('plantedOn')}
+                      value={new Date(crop.plantingDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    />
+                    <StatTile
+                      icon={<Wheat className="h-5 w-5" />}
+                      iconClass="bg-[#FFDCC3]/70 text-[#2F1500]"
+                      label={t('harvestOn')}
+                      value={new Date(crop.expectedHarvestDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    />
+                    <StatTile
+                      icon={<Package className="h-5 w-5" />}
+                      iconClass="bg-[#FFDBCE] text-[#2B160F]"
+                      label={t('estimatedYield')}
+                      value={`${formatNumber(crop.estimatedYieldKg / KG_PER_MAN)} m`}
+                    />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[#E7E5E0]/80 pt-3">
+                  {/* Voice tip button */}
+                  <button
+                    type="button"
+                    onClick={() => readTip(crop.id, tip)}
+                    className="flex min-h-[52px] w-full items-center justify-between gap-2 rounded-xl bg-[#FFDCC3] px-4 py-2 text-left transition-transform active:scale-[0.98]"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#844500] text-white">
+                        {readingTip === crop.id ? (
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                        ) : (
+                          <Wheat className="h-5 w-5" />
+                        )}
+                      </span>
+                      <span className="truncate text-lg leading-6 font-semibold text-[#2F1500]">
+                        {tip}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-[#6E3900]" />
+                  </button>
+
+                  {/* Secondary metadata */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#40493D]">
+                    <span className="rounded-full bg-[#EFF4FF] px-2.5 py-1 font-semibold">
+                      {farm?.name ?? 'Farm'}
+                    </span>
+                    {crop.pricePerKgUsd ? (
+                      <span className="rounded-full bg-[#EFF4FF] px-2.5 py-1 font-semibold">
+                        ${crop.pricePerKgUsd}/kg
+                      </span>
+                    ) : null}
+                    {crop.isListedInMarket && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F5E9] px-2.5 py-1 font-semibold text-[#2E7D32]">
+                        <Store className="h-3 w-3" /> {t('sellProduce')}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#EFF4FF] pt-3">
                     <Button
                       size="sm"
                       variant="outline"
@@ -288,7 +311,7 @@ export function CropsPage() {
                     >
                       <ClipboardList className="h-3.5 w-3.5" /> {t('logActivity')}
                     </Button>
-                    {crop.status !== 'harvested' && crop.status !== 'sold' && (
+                    {!isHarvested && (
                       <Button
                         size="sm"
                         variant="secondary"
@@ -305,7 +328,6 @@ export function CropsPage() {
                       variant="ghost"
                       onClick={() => handleToggleMarket(crop.id, crop.isListedInMarket)}
                     >
-                      <Sprout className="h-3.5 w-3.5" />
                       {crop.isListedInMarket ? t('unlistFromMarket') : t('listInMarket')}
                     </Button>
                     <div className="ml-auto w-36">
@@ -325,37 +347,8 @@ export function CropsPage() {
                       />
                     </div>
                   </div>
-
-                  {activities.length > 0 && (
-                    <div className="space-y-1.5 border-t border-[#E7E5E0]/80 pt-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                        Cultivation History
-                      </p>
-                      {activities.map((act) => (
-                        <div
-                          key={act.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E7E5E0]/60 bg-[#FAF8F5] px-3 py-2 text-xs"
-                        >
-                          <div>
-                            <span className="font-semibold text-[#047857]">
-                              {toTitleLabel(act.activityType)}
-                            </span>
-                            <span className="font-tabular text-[#64748B]">
-                              {' '}
-                              · {formatDate(act.date)} ·{' '}
-                            </span>
-                            <span className="text-[#0B1C30]">{act.description}</span>
-                          </div>
-                          <span className="font-tabular text-[#64748B]">
-                            {act.quantityUsed ? `${act.quantityUsed} · ` : ''}
-                            {act.costUsd ? formatCurrency(act.costUsd) : ''}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardBody>
-              </Card>
+                </div>
+              </MobileCard>
             );
           })}
         </div>
